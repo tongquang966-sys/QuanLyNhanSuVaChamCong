@@ -1,0 +1,61 @@
+@{
+    ViewData["Title"] = "Đăng ký tài khoản";
+    Layout = "_Layout";
+}
+
+<link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+
+<div class="auth-page">
+    <div class="auth-card" style="max-width: 480px;">
+        <div class="auth-header">
+            <div class="auth-logo"><i class="bi bi-person-plus"></i></div>
+            <h3>Đăng ký nhân viên</h3>
+            <p>Tạo tài khoản để sử dụng chấm công khuôn mặt</p>
+        </div>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert-auth-error">@ViewBag.Error</div>
+        }
+
+        @if (ViewBag.Success != null)
+        {
+            <div class="alert-auth-success">@ViewBag.Success</div>
+        }
+
+        <form method="post">
+            <div class="auth-field">
+                <label>Họ tên</label>
+                <div class="auth-input-wrap">
+                    <i class="bi bi-person prefix-icon"></i>
+                    <input name="HoTen" placeholder="Nguyễn Văn A" required />
+                </div>
+            </div>
+
+            <div class="auth-field">
+                <label>Email (dùng để đăng nhập)</label>
+                <div class="auth-input-wrap">
+                    <i class="bi bi-envelope prefix-icon"></i>
+                    <input name="Email" type="email" placeholder="email@congty.com" required />
+                </div>
+            </div>
+
+            <div class="auth-field">
+                <label>Mật khẩu</label>
+                <div class="auth-input-wrap">
+                    <i class="bi bi-lock prefix-icon"></i>
+                    <input name="Password" type="password" placeholder="Tạm thời (hệ thống dùng Mã NV)" required />
+                </div>
+                <small class="text-muted d-block mt-1" style="font-size:0.8rem;">
+                    Sau đăng ký, mật khẩu thực tế là <strong>Mã nhân viên</strong> (Id) do hệ thống cấp.
+                </small>
+            </div>
+
+            <button type="submit" class="btn-auth">Đăng ký</button>
+        </form>
+
+        <div class="auth-footer-link">
+            <a asp-controller="Account" asp-action="Login"><i class="bi bi-arrow-left me-1"></i> Quay lại đăng nhập</a>
+        </div>
+    </div>
+</div>

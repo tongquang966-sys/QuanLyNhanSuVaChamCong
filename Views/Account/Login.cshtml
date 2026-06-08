@@ -1,0 +1,78 @@
+@{
+    ViewData["Title"] = "Đăng nhập";
+    Layout = "_Layout";
+}
+
+<link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+
+<style>
+footer, .footer, footer p, .login-footer, [class*="footer"] { display: none !important; }
+body.no-nav { background: linear-gradient(160deg, #eff6ff 0%, #f8fafc 50%, #f1f5f9 100%); }
+</style>
+
+<a href="/" class="btn-home-auth">
+    <i class="bi bi-house-door"></i> Trang chủ
+</a>
+
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-logo"><i class="bi bi-person-bounding-box"></i></div>
+            <h3>Đăng nhập</h3>
+            <p>Hệ thống chấm công nhận diện khuôn mặt</p>
+        </div>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert-auth-error">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>@ViewBag.Error
+            </div>
+        }
+
+        <form method="post" id="loginForm" autocomplete="off">
+            <div class="auth-field">
+                <label>Tài khoản</label>
+                <div class="auth-input-wrap">
+                    <i class="bi bi-person prefix-icon"></i>
+                    <input type="text" name="username" placeholder="Email hoặc admin" required />
+                </div>
+            </div>
+
+            <div class="auth-field">
+                <label>Mật khẩu</label>
+                <div class="auth-input-wrap">
+                    <i class="bi bi-lock prefix-icon"></i>
+                    <input type="password" name="password" id="password" placeholder="Mật khẩu" required />
+                    <button type="button" class="auth-toggle-pass" onclick="togglePassword()" aria-label="Hiện mật khẩu">
+                        <i class="bi bi-eye" id="eyeIcon"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-auth" id="submitBtn">
+                <span id="btnText">Đăng nhập</span>
+            </button>
+        </form>
+
+        <div class="auth-footer-link">
+            Chưa có tài khoản? <a asp-controller="Account" asp-action="Register">Đăng ký nhân viên</a>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePassword() {
+    const pass = document.getElementById("password");
+    const icon = document.getElementById("eyeIcon");
+    if (pass.type === "password") {
+        pass.type = "text";
+        icon.classList.replace("bi-eye", "bi-eye-slash");
+    } else {
+        pass.type = "password";
+        icon.classList.replace("bi-eye-slash", "bi-eye");
+    }
+}
+document.getElementById("loginForm").onsubmit = function () {
+    document.getElementById("btnText").innerText = "Đang kiểm tra...";
+};
+</script>

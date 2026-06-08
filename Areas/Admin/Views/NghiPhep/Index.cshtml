@@ -1,0 +1,247 @@
+@model List<WebApp.Models.DonNghiPhep>
+
+@{
+    ViewData["Title"] = "Duyệt đơn nghỉ phép";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+@functions {
+    string GetText(object obj, params string[] names)
+    {
+        foreach (var name in names)
+        {
+            var prop = obj.GetType().GetProperty(name);
+            if (prop != null)
+            {
+                var value = prop.GetValue(obj);
+                if (value != null && !string.IsNullOrWhiteSpace(value.ToString()))
+                    return value.ToString()!;
+            }
+        }
+
+        return "";
+    }
+
+    string GetDate(object obj, params string[] names)
+    {
+        foreach (var name in names)
+        {
+            var prop = obj.GetType().GetProperty(name);
+            if (prop != null)
+            {
+                var value = prop.GetValue(obj);
+                if (value is DateTime dt)
+                    return dt.ToString("dd/MM/yyyy HH:mm");
+
+                if (value != null)
+                    return value.ToString()!;
+            }
+        }
+
+        return "Chưa có";
+    }
+}
+
+<div class="page-header">
+    <h5>Duyệt đơn nghỉ phép</h5>
+    <p class="text-muted mb-0">Danh sách các đơn nghỉ phép đang chờ quản trị viên xử lý</p>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center text-muted py-5">
+                Không có đơn nghỉ phép nào đang chờ duyệt.
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var don in Model)
+            {
+                var tuNgay = GetDate(don, "TuNgay", "NgayBatDau", "NgayBD", "StartDate", "FromDate");
+                var denNgay = GetDate(don, "DenNgay", "NgayKetThuc", "NgayKT", "EndDate", "ToDate");
+                var ngayGui = GetDate(don, "NgayGui", "CreatedAt", "NgayTao", "CreatedDate");
+                var soNgay = GetText(don, "SoNgayNghi", "SoNgay", "TongSoNgay");
+                var noiDung = GetText(don, "NoiDung", "NoiDungDon", "MoTa", "GhiChu", "Content");
+                var tieuDe = GetText(don, "TieuDe", "Title");
+                var lyDo = GetText(don, "LyDo", "Reason");
+
+                <div class="col-xl-3 col-lg-4 col-md-6">
+                    <div class="leave-card shadow-sm"
+                         data-bs-toggle="modal"
+                         data-bs-target="#donModal_@don.Id">
+
+                        <div class="leave-card-icon"><i class="fas fa-file-alt"></i></div>
+
+                        <h6 class="fw-bold mb-1">
+                            @don.NhanVien?.HoTen
+                        </h6>
+
+                        <div class="text-muted small mb-2">
+                            Mã NV: @don.NhanVien?.MaNV
+                        </div>
+
+                        <div class="small text-muted mb-1">
+                            Nghỉ: @tuNgay → @denNgay
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(soNgay))
+                        {
+                            <div class="small text-muted mb-1">
+                                Số ngày nghỉ: @soNgay
+                            </div>
+                        }
+
+                        <p class="leave-reason mb-3">
+                            Lý do: @lyDo
+                        </p>
+
+                        <span class="badge bg-warning text-dark">
+                            @(string.IsNullOrEmpty(don.TrangThai) ? "Chờ duyệt" : don.TrangThai)
+                        </span>
+                    </div>
+                </div>
+
+                <div class="modal fade" id="donModal_@don.Id" tabindex="-1">
+                    <div class="modal-dialog modal-dialog-centered modal-xl">
+                        <div class="modal-content border-0 rounded-4 shadow">
+
+                            <div class="modal-header bg-success text-white rounded-top-4">
+                                <h5 class="modal-title fw-bold">
+                                    Chi tiết đơn nghỉ phép
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+
+                            <div class="modal-body p-4">
+
+                                <h4 class="fw-bold mb-3">
+                                    @don.NhanVien?.HoTen - @don.NhanVien?.MaNV
+                                </h4>
+
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-6">
+                                        <div class="info-box">
+                                            <small class="text-muted">Mã nhân viên</small>
+                                            <div class="fw-semibold">@don.NhanVien?.MaNV</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="info-box">
+                                            <small class="text-muted">Họ tên</small>
+                                            <div class="fw-semibold">@don.NhanVien?.HoTen</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="info-box">
+                                            <small class="text-muted">Phòng ban</small>
+                                            <div class="fw-semibold">@don.NhanVien?.PhongBan</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="info-box">
+                                            <small class="text-muted">Trạng thái</small>
+                                            <div>
+                                                <span class="badge bg-warning text-dark">
+                                                    @(string.IsNullOrEmpty(don.TrangThai) ? "Chờ duyệt" : don.TrangThai)
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="info-box">
+                                            <small class="text-muted">Từ ngày</small>
+                                            <div class="fw-semibold">@tuNgay</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="info-box">
+                                            <small class="text-muted">Đến ngày</small>
+                                            <div class="fw-semibold">@denNgay</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="info-box">
+                                            <small class="text-muted">Số ngày nghỉ</small>
+                                            <div class="fw-semibold">@(string.IsNullOrEmpty(soNgay) ? "Chưa có" : soNgay)</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="info-box">
+                                            <small class="text-muted">Ngày gửi</small>
+                                            <div class="fw-semibold">@ngayGui</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="info-box mb-3">
+                                    <small class="text-muted">Lý do nghỉ phép</small>
+                                    <div class="fw-semibold mt-1">@lyDo</div>
+                                </div>
+
+                                <div class="info-box mb-3">
+                                    <small class="text-muted">Nội dung đơn</small>
+
+                                    @if (!string.IsNullOrEmpty(tieuDe))
+                                    {
+                                        <div class="fw-semibold mt-2">
+                                            Tiêu đề: @tieuDe
+                                        </div>
+                                    }
+
+                                    <div class="mt-3 content-box">
+                                        @if (!string.IsNullOrEmpty(noiDung))
+                                        {
+                                            @Html.Raw(noiDung.Replace("\n", "<br />"))
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">Chưa có nội dung đơn chi tiết.</span>
+                                        }
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="modal-footer border-0 px-4 pb-4">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                    Đóng
+                                </button>
+
+                                <form asp-area="Admin" asp-controller="NghiPhep" asp-action="TuChoi" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@don.Id" />
+                                    <button type="submit" class="btn btn-danger">Từ chối</button>
+                                </form>
+
+                                <form asp-area="Admin" asp-controller="NghiPhep" asp-action="Duyet" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@don.Id" />
+                                    <button type="submit" class="btn btn-success">Duyệt đơn</button>
+                                </form>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

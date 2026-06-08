@@ -1,0 +1,158 @@
+@{
+    ViewData["Title"] = "Chấm công bằng khuôn mặt";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/chamcong.css" asp-append-version="true" />
+
+<div class="chamcong-page py-3">
+    <div class="chamcong-hero">
+        <div>
+            <h2><i class="bi bi-camera-video me-2"></i>Chấm công khuôn mặt</h2>
+            <p>Hệ thống tự động nhận diện và ghi nhận giờ vào / giờ ra</p>
+        </div>
+        <a href="/" class="btn btn-light btn-sm fw-semibold">
+            <i class="bi bi-house me-1"></i> Trang chủ
+        </a>
+    </div>
+
+    <div class="chamcong-card">
+        <div class="chamcong-card-body">
+            <div class="row g-4 align-items-stretch">
+                <div class="col-lg-7">
+                    <div class="camera-box mx-auto">
+                        <video id="video" autoplay muted playsinline></video>
+                    </div>
+                    <div id="resultBox" class="chamcong-result"></div>
+                    <div class="text-center mt-2">
+                        <span class="chamcong-status-pill scanning" id="scanStatus">
+                            <i class="bi bi-arrow-repeat"></i> Đang quét tự động mỗi 2 giây
+                        </span>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="chamcong-info-panel">
+                        <div class="text-center mb-3">
+                            <img id="previewImage" class="face-preview" alt="Ảnh chụp" />
+                        </div>
+
+                        <div class="chamcong-info-row">
+                            <strong>Họ tên</strong>
+                            <span id="empName">---</span>
+                        </div>
+                        <div class="chamcong-info-row">
+                            <strong>Mã NV</strong>
+                            <span id="empCode">---</span>
+                        </div>
+
+                        <div class="alert alert-info border-0 mt-3 mb-2 py-2 small">
+                            <i class="bi bi-info-circle me-1"></i> Hệ thống tự động chấm công khi nhận diện thành công
+                        </div>
+                        <div class="alert alert-warning border-0 mb-0 py-2 small">
+                            <i class="bi bi-volume-up me-1"></i> Âm thanh thông báo đang bật
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const video = document.getElementById("video");
+const canvas = document.createElement("canvas");
+const ctx = canvas.getContext("2d");
+
+const previewImage = document.getElementById("previewImage");
+const empName = document.getElementById("empName");
+const empCode = document.getElementById("empCode");
+const resultBox = document.getElementById("resultBox");
+
+let isProcessing = false;
+let lastSpeakMessage = "";
+let lastSpeakTime = 0;
+
+function speak(text) {
+    if (!text) return;
+    if (!("speechSynthesis" in window)) return;
+
+    const now = Date.now();
+    if (text === lastSpeakMessage && now - lastSpeakTime < 8000) return;
+
+    lastSpeakMessage = text;
+    lastSpeakTime = now;
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "vi-VN";
+    utterance.rate = 1;
+    window.speechSynthesis.speak(utterance);
+}
+
+async function startCamera() {
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+            video: { width: 640, height: 480, facingMode: "user" },
+            audio: false
+        });
+        video.srcObject = stream;
+        await video.play();
+        speak("Hệ thống chấm công bằng khuôn mặt đã sẵn sàng.");
+    } catch (e) {
+        console.error(e);
+        resultBox.innerHTML = `<div class="alert alert-danger"><i class="bi bi-camera-video-off me-1"></i> Không mở được camera. Vui lòng cấp quyền truy cập.</div>`;
+        speak("Không mở được camera.");
+    }
+}
+
+function captureBase64() {
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    ctx.drawImage(video, 0, 0);
+    return canvas.toDataURL("image/jpeg", 0.8);
+}
+
+async function autoScan() {
+    if (isProcessing) return;
+    if (!video.videoWidth || !video.videoHeight) return;
+
+    isProcessing = true;
+
+    try {
+        const img = captureBase64();
+        previewImage.src = img;
+        previewImage.style.display = "block";
+
+        const res = await fetch("/User/ChamCong/QuetMatBase64", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ imageBase64: img })
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+            empName.innerText = data.hoTen ?? "---";
+            empCode.innerText = data.maNV ?? "---";
+            resultBox.innerHTML = `<div class="alert alert-success mb-0"><i class="bi bi-check-circle me-1"></i> ${data.message}</div>`;
+            speak(`Xin chào ${data.hoTen ?? "nhân viên"}. ${data.message}`);
+        } else {
+            resultBox.innerHTML = `<div class="alert alert-danger mb-0"><i class="bi bi-exclamation-circle me-1"></i> ${data.message}</div>`;
+            if (data.message && !data.message.includes("Không nhận diện được") && !data.message.includes("Không nhận được ảnh")) {
+                speak(data.message);
+            }
+        }
+    } catch (e) {
+        console.error(e);
+        resultBox.innerHTML = `<div class="alert alert-danger mb-0">Lỗi kết nối máy chủ</div>`;
+        speak("Lỗi kết nối máy chủ.");
+    } finally {
+        isProcessing = false;
+    }
+}
+
+startCamera().then(() => {
+    setInterval(autoScan, 2000);
+});
+</script>

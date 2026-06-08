@@ -1,0 +1,540 @@
+@model IEnumerable<WebApp.ViewModels.BangChamCongVM>
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Lịch sử chấm công";
+
+    var totalRecords = Model?.Count() ?? 0;
+    var fullWorkCount = Model?.Count(x => x.TrangThai == "Đủ công") ?? 0;
+    var earlyLeaveCount = Model?.Count(x => x.TrangThai == "Về sớm") ?? 0;
+    var notEnoughCount = Model?.Count(x => x.TrangThai == "Không đủ công") ?? 0;
+}
+
+<div class="container-fluid px-4 mt-4 attendance-page">
+    <div class="page-hero shadow-sm mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="hero-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </span>
+                    <span class="hero-label">Quản lý chấm công</span>
+                </div>
+                <h3 class="fw-bold mb-1">Lịch sử chấm công</h3>
+                <p class="mb-0 opacity-75">Theo dõi giờ vào, giờ ra, ca làm và trạng thái công của nhân viên.</p>
+            </div>
+
+            <a asp-area="Admin"
+               asp-controller="LichSuChamCong"
+               asp-action="ExportExcel"
+               class="btn btn-light fw-bold px-4 shadow-sm export-btn">
+                <i class="fas fa-file-excel text-success me-2"></i>Xuất Excel
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card stat-total shadow-sm">
+                <div>
+                    <p class="text-muted mb-1">Tổng bản ghi</p>
+                    <h3 class="fw-bold mb-0">@totalRecords</h3>
+                </div>
+                <div class="stat-icon"><i class="fas fa-database"></i></div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card stat-success shadow-sm">
+                <div>
+                    <p class="text-muted mb-1">Đủ công</p>
+                    <h3 class="fw-bold mb-0">@fullWorkCount</h3>
+                </div>
+                <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card stat-warning shadow-sm">
+                <div>
+                    <p class="text-muted mb-1">Về sớm</p>
+                    <h3 class="fw-bold mb-0">@earlyLeaveCount</h3>
+                </div>
+                <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card stat-danger shadow-sm">
+                <div>
+                    <p class="text-muted mb-1">Không đủ công</p>
+                    <h3 class="fw-bold mb-0">@notEnoughCount</h3>
+                </div>
+                <div class="stat-icon"><i class="fas fa-times-circle"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card attendance-card shadow-sm border-0 overflow-hidden">
+        <div class="card-header bg-white border-0 p-4">
+            <div class="row g-3 align-items-center">
+                <div class="col-lg-5">
+                    <h5 class="fw-bold mb-1 text-dark">
+                        <i class="fas fa-list-check text-primary me-2"></i>Danh sách chấm công
+                    </h5>
+                    <small class="text-muted">Dữ liệu được sắp xếp theo lịch sử chấm công của hệ thống.</small>
+                </div>
+
+                <div class="col-lg-7">
+                    <div class="d-flex flex-wrap justify-content-lg-end gap-2">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="searchInput" class="form-control" placeholder="Tìm theo tên, ca, trạng thái..." />
+                        </div>
+
+                        <input type="month"
+                               id="monthFilter"
+                               class="form-control month-filter"
+                               title="Lọc theo tháng" />
+
+                        <button type="button" class="btn btn-outline-secondary px-3 reset-btn" onclick="clearFilters()">
+                            <i class="fas fa-rotate-left me-1"></i>Làm mới
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="table-responsive attendance-table-wrap">
+                <table class="table table-hover align-middle mb-0 attendance-table" id="attendanceTable">
+                    <thead>
+                        <tr>
+                            <th class="ps-4 text-start">Nhân viên</th>
+                            <th class="text-center">Ngày</th>
+                            <th class="text-center">Giờ vào</th>
+                            <th class="text-center">Giờ ra</th>
+                            <th class="text-center">Ca làm</th>
+                            <th class="text-center pe-4">Trạng thái</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                var statusClass = "status-secondary";
+                                var statusIcon = "fas fa-circle-info";
+
+                                if (item.TrangThai == "Đủ công")
+                                {
+                                    statusClass = "status-success";
+                                    statusIcon = "fas fa-check-circle";
+                                }
+                                else if (item.TrangThai == "Về sớm")
+                                {
+                                    statusClass = "status-warning";
+                                    statusIcon = "fas fa-triangle-exclamation";
+                                }
+                                else if (item.TrangThai == "Không đủ công")
+                                {
+                                    statusClass = "status-danger";
+                                    statusIcon = "fas fa-times-circle";
+                                }
+
+                                var gioVaoText = item.GioVao.ToString(@"hh\:mm");
+                                var gioRaText = item.GioRa.HasValue ? item.GioRa.Value.ToString(@"hh\:mm") : "--:--";
+                                var ngayText = item.NgayCong.ToString("dd/MM/yyyy");
+                                var rowMonth = item.NgayCong.ToString("yyyy-MM");
+                                var searchText = (item.HoTen + " " + ngayText + " " + gioVaoText + " " + gioRaText + " " + item.CaLam + " " + item.TrangThai).ToLower();
+
+                                <tr data-search="@searchText" data-month="@rowMonth">
+                                    <td class="ps-4">
+                                        <div class="employee-cell">
+                                            <div class="avatar-circle">
+                                                @(string.IsNullOrWhiteSpace(item.HoTen) ? "?" : item.HoTen.Trim().Substring(0, 1).ToUpper())
+                                            </div>
+                                            <div>
+                                                <div class="fw-bold text-dark">@item.HoTen</div>
+                                                <small class="text-muted">Nhân viên</small>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td class="text-center">
+                                        <span class="date-pill">
+                                            <i class="far fa-calendar me-1"></i>@ngayText
+                                        </span>
+                                    </td>
+
+                                    <td class="text-center">
+                                        <span class="time-pill time-in">
+                                            <i class="fas fa-arrow-right-to-bracket me-1"></i>@gioVaoText
+                                        </span>
+                                    </td>
+
+                                    <td class="text-center">
+                                        @if (item.GioRa.HasValue)
+                                        {
+                                            <span class="time-pill time-out">
+                                                <i class="fas fa-arrow-right-from-bracket me-1"></i>@gioRaText
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="empty-time">--:--</span>
+                                        }
+                                    </td>
+
+                                    <td class="text-center">
+                                        <span class="shift-pill">
+                                            <i class="far fa-clock me-1"></i>@item.CaLam
+                                        </span>
+                                    </td>
+
+                                    <td class="text-center pe-4">
+                                        <span class="status-pill @statusClass">
+                                            <i class="@statusIcon me-1"></i>@item.TrangThai
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center py-5">
+                                    <div class="empty-state">
+                                        <i class="fas fa-inbox fa-3x mb-3"></i>
+                                        <h6 class="fw-bold mb-1">Chưa có dữ liệu chấm công</h6>
+                                        <p class="text-muted mb-0">Khi nhân viên chấm công, dữ liệu sẽ hiển thị tại đây.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card-footer bg-white border-0 p-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <small class="text-muted">
+                <i class="fas fa-circle-info me-1"></i>
+                Đang hiển thị <strong id="visibleCount">@totalRecords</strong>/<strong>@totalRecords</strong> bản ghi
+            </small>
+            <small class="text-muted">Cập nhật theo dữ liệu chấm công mới nhất</small>
+        </div>
+    </div>
+</div>
+
+<style>
+    .attendance-page {
+        color: #1f2937;
+    }
+
+    .page-hero {
+        background: linear-gradient(135deg, #2563eb 0%, #0f766e 100%);
+        color: #fff;
+        border-radius: 20px;
+        padding: 28px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .page-hero::after {
+        content: "";
+        position: absolute;
+        width: 220px;
+        height: 220px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.12);
+        right: -70px;
+        top: -90px;
+    }
+
+    .hero-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: rgba(255,255,255,0.18);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(6px);
+    }
+
+    .hero-label {
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        opacity: 0.9;
+    }
+
+    .export-btn,
+    .reset-btn {
+        border-radius: 14px;
+    }
+
+    .stat-card {
+        background: #fff;
+        border: 1px solid #eef2f7;
+        border-radius: 18px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 110px;
+        transition: 0.25s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 14px 30px rgba(15,23,42,0.08) !important;
+    }
+
+    .stat-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+    }
+
+    .stat-total .stat-icon { background: #eef2ff; color: #4f46e5; }
+    .stat-success .stat-icon { background: #dcfce7; color: #16a34a; }
+    .stat-warning .stat-icon { background: #fef3c7; color: #d97706; }
+    .stat-danger .stat-icon { background: #fee2e2; color: #dc2626; }
+
+    .attendance-card {
+        border-radius: 22px;
+    }
+
+    .search-box {
+        position: relative;
+        min-width: 280px;
+    }
+
+    .search-box i {
+        position: absolute;
+        top: 50%;
+        left: 14px;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        z-index: 2;
+    }
+
+    .search-box input {
+        padding-left: 40px;
+        border-radius: 14px;
+        border-color: #e5e7eb;
+    }
+
+    .month-filter {
+        width: 170px;
+        border-radius: 14px;
+        border-color: #e5e7eb;
+    }
+
+    .attendance-table-wrap {
+        max-height: 560px;
+        overflow-y: auto;
+    }
+
+    .attendance-table-wrap::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    .attendance-table-wrap::-webkit-scrollbar-thumb {
+        background: rgba(100,116,139,0.35);
+        border-radius: 999px;
+    }
+
+    .attendance-table thead th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 800;
+        padding: 16px 12px;
+        border-top: 1px solid #edf2f7;
+        border-bottom: 1px solid #edf2f7;
+        position: sticky;
+        top: 0;
+        z-index: 5;
+    }
+
+    .attendance-table tbody td {
+        padding: 16px 12px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .attendance-table tbody tr {
+        transition: 0.2s ease;
+    }
+
+    .attendance-table tbody tr:hover {
+        background: #f8fbff;
+    }
+
+    .employee-cell {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .avatar-circle {
+        width: 42px;
+        height: 42px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #3b82f6, #06b6d4);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        box-shadow: 0 8px 18px rgba(37,99,235,0.22);
+    }
+
+    .date-pill,
+    .time-pill,
+    .shift-pill,
+    .status-pill,
+    .empty-time {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        min-height: 34px;
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-weight: 700;
+        font-size: 0.86rem;
+        white-space: nowrap;
+    }
+
+    .date-pill {
+        background: #f8fafc;
+        color: #334155;
+        border: 1px solid #e2e8f0;
+    }
+
+    .time-in {
+        background: #ecfdf5;
+        color: #047857;
+        border: 1px solid #bbf7d0;
+    }
+
+    .time-out {
+        background: #fff7ed;
+        color: #c2410c;
+        border: 1px solid #fed7aa;
+    }
+
+    .empty-time {
+        background: #f1f5f9;
+        color: #94a3b8;
+        border: 1px dashed #cbd5e1;
+    }
+
+    .shift-pill {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+    }
+
+    .status-pill {
+        min-width: 130px;
+    }
+
+    .status-success {
+        background: #dcfce7;
+        color: #15803d;
+        border: 1px solid #86efac;
+    }
+
+    .status-warning {
+        background: #fef3c7;
+        color: #a16207;
+        border: 1px solid #fcd34d;
+    }
+
+    .status-danger {
+        background: #fee2e2;
+        color: #b91c1c;
+        border: 1px solid #fca5a5;
+    }
+
+    .status-secondary {
+        background: #f1f5f9;
+        color: #475569;
+        border: 1px solid #cbd5e1;
+    }
+
+    .empty-state {
+        color: #94a3b8;
+    }
+
+    @@media (max-width: 992px) {
+        .search-box {
+            min-width: 100%;
+            width: 100%;
+        }
+
+        .month-filter {
+            width: 100%;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .page-hero {
+            padding: 22px;
+            border-radius: 18px;
+        }
+
+        .attendance-table {
+            min-width: 900px;
+        }
+    }
+</style>
+
+<script>
+    const searchInput = document.getElementById("searchInput");
+    const monthFilter = document.getElementById("monthFilter");
+    const visibleCount = document.getElementById("visibleCount");
+    const rows = Array.from(document.querySelectorAll("#attendanceTable tbody tr[data-search]"));
+
+    function applyFilters() {
+        const keyword = (searchInput?.value || "").trim().toLowerCase();
+        const selectedMonth = monthFilter?.value || "";
+        let count = 0;
+
+        rows.forEach(row => {
+            const searchText = row.getAttribute("data-search") || "";
+            const rowMonth = row.getAttribute("data-month") || "";
+
+            const matchKeyword = !keyword || searchText.includes(keyword);
+            const matchMonth = !selectedMonth || rowMonth === selectedMonth;
+            const shouldShow = matchKeyword && matchMonth;
+
+            row.classList.toggle("d-none", !shouldShow);
+            if (shouldShow) count++;
+        });
+
+        if (visibleCount) visibleCount.innerText = count;
+    }
+
+    function clearFilters() {
+        if (searchInput) searchInput.value = "";
+        if (monthFilter) monthFilter.value = "";
+        applyFilters();
+    }
+
+    searchInput?.addEventListener("input", applyFilters);
+    monthFilter?.addEventListener("change", applyFilters);
+</script>

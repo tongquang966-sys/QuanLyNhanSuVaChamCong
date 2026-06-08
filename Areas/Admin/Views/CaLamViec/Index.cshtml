@@ -1,0 +1,662 @@
+@model IEnumerable<WebApp.Models.CaLamViec>
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Quản lý ca làm";
+
+    var shifts = Model?.ToList() ?? new List<WebApp.Models.CaLamViec>();
+
+    var caSang = shifts.FirstOrDefault(x => x.TenCa != null && x.TenCa.ToLower().Contains("sáng"));
+    var caChieu = shifts.FirstOrDefault(x => x.TenCa != null && x.TenCa.ToLower().Contains("chiều"));
+    var caDem = shifts.FirstOrDefault(x => x.TenCa != null && x.TenCa.ToLower().Contains("đêm"));
+
+    var mainShiftIds = new List<int>();
+    if (caSang != null) mainShiftIds.Add(caSang.Id);
+    if (caChieu != null) mainShiftIds.Add(caChieu.Id);
+    if (caDem != null) mainShiftIds.Add(caDem.Id);
+
+    var otherShifts = shifts.Where(x => !mainShiftIds.Contains(x.Id)).ToList();
+}
+
+<div class="container-fluid px-4 mt-4 shift-page">
+    <div class="shift-hero shadow-sm mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="hero-icon">
+                        <i class="fas fa-clock"></i>
+                    </span>
+                    <span class="hero-label">Cấu hình ca làm</span>
+                </div>
+
+                <h3 class="fw-bold mb-1">Quản lý ca làm việc</h3>
+                <p class="mb-0 opacity-75">
+                    Hệ thống sử dụng 3 ca chính: Ca sáng, Ca chiều và Ca đêm.
+                </p>
+            </div>
+
+            <a asp-action="Create" class="btn btn-light fw-bold px-4 shadow-sm add-btn">
+                <i class="fas fa-plus me-2"></i>Thêm ca
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        @if (caSang != null)
+        {
+            var item = caSang;
+            <div class="col-xl-4 col-md-6">
+                <div class="main-shift-card morning shadow-sm">
+                    <div class="shift-top">
+                        <div>
+                            <div class="shift-icon morning mb-3">
+                                <i class="fas fa-sun"></i>
+                            </div>
+
+                            <div class="shift-label">Ca chính buổi sáng</div>
+                            <h4 class="fw-bold mb-0">@item.TenCa</h4>
+                        </div>
+
+                        @if (item.IsActive)
+                        {
+                            <span class="status-pill status-active">
+                                <i class="fas fa-check-circle me-1"></i>Đang dùng
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="status-pill status-stop">
+                                <i class="fas fa-ban me-1"></i>Ngừng
+                            </span>
+                        }
+                    </div>
+
+                    <div class="time-range">
+                        <div class="time-item">
+                            <small>Bắt đầu</small>
+                            <strong>@item.GioBatDau.ToString(@"hh\:mm")</strong>
+                        </div>
+
+                        <div class="time-arrow">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+
+                        <div class="time-item">
+                            <small>Kết thúc</small>
+                            <strong>@item.GioKetThuc.ToString(@"hh\:mm")</strong>
+                        </div>
+                    </div>
+
+                    <div class="shift-meta">
+                        <div class="meta-box">
+                            <small>Giờ công</small>
+                            <strong>@item.SoGioCong h</strong>
+                        </div>
+
+                        <div class="meta-box">
+                            <small>Trễ</small>
+                            <strong>@item.ChoPhepTrePhut phút</strong>
+                        </div>
+
+                        <div class="meta-box">
+                            <small>Về sớm</small>
+                            <strong>@item.ChoPhepSomPhut phút</strong>
+                        </div>
+                    </div>
+
+                    <div class="card-actions">
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-primary flex-fill">
+                            <i class="fas fa-pen me-1"></i>Sửa
+                        </a>
+
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger flex-fill">
+                            <i class="fas fa-ban me-1"></i>Ngừng
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (caSang == null)
+        {
+            <div class="col-xl-4 col-md-6">
+                <div class="empty-shift-card">
+                    <div class="empty-icon morning">
+                        <i class="fas fa-sun"></i>
+                    </div>
+                    <h5 class="fw-bold">Ca sáng</h5>
+                    <p class="text-muted mb-3">Chưa có ca sáng trong hệ thống.</p>
+                    <a asp-action="Create" class="btn btn-outline-primary rounded-pill px-4">
+                        <i class="fas fa-plus me-1"></i> Tạo ca sáng
+                    </a>
+                </div>
+            </div>
+        }
+        @if (caChieu != null)
+        {
+            var item = caChieu;
+            <div class="col-xl-4 col-md-6">
+                <div class="main-shift-card afternoon shadow-sm">
+                    <div class="shift-top">
+                        <div>
+                            <div class="shift-icon afternoon mb-3">
+                                <i class="fas fa-cloud-sun"></i>
+                            </div>
+
+                            <div class="shift-label">Ca chính buổi chiều</div>
+                            <h4 class="fw-bold mb-0">@item.TenCa</h4>
+                        </div>
+
+                        @if (item.IsActive)
+                        {
+                            <span class="status-pill status-active">
+                                <i class="fas fa-check-circle me-1"></i>Đang dùng
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="status-pill status-stop">
+                                <i class="fas fa-ban me-1"></i>Ngừng
+                            </span>
+                        }
+                    </div>
+
+                    <div class="time-range">
+                        <div class="time-item">
+                            <small>Bắt đầu</small>
+                            <strong>@item.GioBatDau.ToString(@"hh\:mm")</strong>
+                        </div>
+
+                        <div class="time-arrow">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+
+                        <div class="time-item">
+                            <small>Kết thúc</small>
+                            <strong>@item.GioKetThuc.ToString(@"hh\:mm")</strong>
+                        </div>
+                    </div>
+
+                    <div class="shift-meta">
+                        <div class="meta-box">
+                            <small>Giờ công</small>
+                            <strong>@item.SoGioCong h</strong>
+                        </div>
+
+                        <div class="meta-box">
+                            <small>Trễ</small>
+                            <strong>@item.ChoPhepTrePhut phút</strong>
+                        </div>
+
+                        <div class="meta-box">
+                            <small>Về sớm</small>
+                            <strong>@item.ChoPhepSomPhut phút</strong>
+                        </div>
+                    </div>
+
+                    <div class="card-actions">
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-primary flex-fill">
+                            <i class="fas fa-pen me-1"></i>Sửa
+                        </a>
+
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger flex-fill">
+                            <i class="fas fa-ban me-1"></i>Ngừng
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (caChieu == null)
+        {
+            <div class="col-xl-4 col-md-6">
+                <div class="empty-shift-card">
+                    <div class="empty-icon afternoon">
+                        <i class="fas fa-cloud-sun"></i>
+                    </div>
+                    <h5 class="fw-bold">Ca chiều</h5>
+                    <p class="text-muted mb-3">Chưa có ca chiều trong hệ thống.</p>
+                    <a asp-action="Create" class="btn btn-outline-primary rounded-pill px-4">
+                        <i class="fas fa-plus me-1"></i> Tạo ca chiều
+                    </a>
+                </div>
+            </div>
+        }
+        @if (caDem != null)
+        {
+            var item = caDem;
+            <div class="col-xl-4 col-md-6">
+                <div class="main-shift-card night shadow-sm">
+                    <div class="shift-top">
+                        <div>
+                            <div class="shift-icon night mb-3">
+                                <i class="fas fa-moon"></i>
+                            </div>
+
+                            <div class="shift-label">Ca chính buổi đêm</div>
+                            <h4 class="fw-bold mb-0">@item.TenCa</h4>
+                        </div>
+
+                        @if (item.IsActive)
+                        {
+                            <span class="status-pill status-active">
+                                <i class="fas fa-check-circle me-1"></i>Đang dùng
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="status-pill status-stop">
+                                <i class="fas fa-ban me-1"></i>Ngừng
+                            </span>
+                        }
+                    </div>
+
+                    <div class="time-range">
+                        <div class="time-item">
+                            <small>Bắt đầu</small>
+                            <strong>@item.GioBatDau.ToString(@"hh\:mm")</strong>
+                        </div>
+
+                        <div class="time-arrow">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+
+                        <div class="time-item">
+                            <small>Kết thúc</small>
+                            <strong>@item.GioKetThuc.ToString(@"hh\:mm")</strong>
+                        </div>
+                    </div>
+
+                    <div class="shift-meta">
+                        <div class="meta-box">
+                            <small>Giờ công</small>
+                            <strong>@item.SoGioCong h</strong>
+                        </div>
+
+                        <div class="meta-box">
+                            <small>Trễ</small>
+                            <strong>@item.ChoPhepTrePhut phút</strong>
+                        </div>
+
+                        <div class="meta-box">
+                            <small>Về sớm</small>
+                            <strong>@item.ChoPhepSomPhut phút</strong>
+                        </div>
+                    </div>
+
+                    <div class="card-actions">
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-primary flex-fill">
+                            <i class="fas fa-pen me-1"></i>Sửa
+                        </a>
+
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger flex-fill">
+                            <i class="fas fa-ban me-1"></i>Ngừng
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (caDem == null)
+        {
+            <div class="col-xl-4 col-md-6">
+                <div class="empty-shift-card">
+                    <div class="empty-icon night">
+                        <i class="fas fa-moon"></i>
+                    </div>
+                    <h5 class="fw-bold">Ca đêm</h5>
+                    <p class="text-muted mb-3">Chưa có ca đêm trong hệ thống.</p>
+                    <a asp-action="Create" class="btn btn-outline-primary rounded-pill px-4">
+                        <i class="fas fa-plus me-1"></i> Tạo ca đêm
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (otherShifts.Any())
+    {
+        <div class="card border-0 shadow-sm extra-card mb-5">
+            <div class="card-header bg-white border-0 py-3 px-4">
+                <h5 class="fw-bold mb-1">
+                    <i class="fas fa-layer-group text-secondary me-2"></i>Ca khác trong hệ thống
+                </h5>
+                <small class="text-muted">
+                    Các ca này vẫn được giữ lại để tránh mất dữ liệu, nhưng không đưa vào 3 ca chính.
+                </small>
+            </div>
+
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table align-middle table-hover mb-0 extra-table">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Tên ca</th>
+                                <th>Thời gian</th>
+                                <th>Giờ công</th>
+                                <th>Trạng thái</th>
+                                <th class="text-end pe-4">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in otherShifts)
+                            {
+                                <tr>
+                                    <td class="ps-4 fw-bold">@item.TenCa</td>
+                                    <td>
+                                        @item.GioBatDau.ToString(@"hh\:mm")
+                                        <span class="text-muted mx-1">→</span>
+                                        @item.GioKetThuc.ToString(@"hh\:mm")
+                                    </td>
+                                    <td>@item.SoGioCong giờ</td>
+                                    <td>
+                                        @if (item.IsActive)
+                                        {
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3">
+                                                Đang hoạt động
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary-subtle text-secondary border rounded-pill px-3">
+                                                Ngừng
+                                            </span>
+                                        }
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                            Sửa
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                                            Ngừng
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    .shift-page {
+        color: #1f2937;
+    }
+
+    .shift-hero {
+        background: linear-gradient(135deg, #2563eb 0%, #0f766e 100%);
+        color: #fff;
+        border-radius: 22px;
+        padding: 28px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .shift-hero::after {
+        content: "";
+        position: absolute;
+        width: 240px;
+        height: 240px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.12);
+        right: -80px;
+        top: -90px;
+    }
+
+    .hero-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: rgba(255,255,255,0.18);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .hero-label {
+        font-size: .8rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .08em;
+        opacity: .92;
+    }
+
+    .add-btn {
+        border-radius: 14px;
+    }
+
+    .main-shift-card,
+    .empty-shift-card {
+        background: #fff;
+        border: 1px solid #eef2f7;
+        border-radius: 22px;
+        padding: 24px;
+        min-height: 315px;
+        transition: .25s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .main-shift-card:hover,
+    .empty-shift-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 16px 35px rgba(15,23,42,.09) !important;
+    }
+
+    .main-shift-card::after {
+        content: "";
+        position: absolute;
+        width: 130px;
+        height: 130px;
+        border-radius: 50%;
+        right: -42px;
+        top: -42px;
+        opacity: .16;
+    }
+
+    .main-shift-card.morning::after { background: #f59e0b; }
+    .main-shift-card.afternoon::after { background: #2563eb; }
+    .main-shift-card.night::after { background: #7c3aed; }
+
+    .shift-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 24px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .shift-icon,
+    .empty-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 18px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.55rem;
+        color: #fff;
+        box-shadow: 0 12px 24px rgba(15,23,42,.13);
+    }
+
+    .shift-icon.morning,
+    .empty-icon.morning {
+        background: linear-gradient(135deg, #f59e0b, #f97316);
+    }
+
+    .shift-icon.afternoon,
+    .empty-icon.afternoon {
+        background: linear-gradient(135deg, #2563eb, #06b6d4);
+    }
+
+    .shift-icon.night,
+    .empty-icon.night {
+        background: linear-gradient(135deg, #7c3aed, #312e81);
+    }
+
+    .shift-label {
+        font-size: .78rem;
+        font-weight: 800;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+    }
+
+    .time-range {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 22px;
+    }
+
+    .time-item {
+        flex: 1;
+        border: 1px solid #e5e7eb;
+        border-radius: 18px;
+        padding: 14px;
+        background: #f8fafc;
+    }
+
+    .time-item small {
+        display: block;
+        color: #64748b;
+        font-weight: 700;
+        margin-bottom: 4px;
+    }
+
+    .time-item strong {
+        font-size: 1.35rem;
+        color: #111827;
+    }
+
+    .time-arrow {
+        color: #94a3b8;
+        font-size: 1.15rem;
+    }
+
+    .shift-meta {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-bottom: 22px;
+    }
+
+    .meta-box {
+        background: #f8fafc;
+        border: 1px solid #edf2f7;
+        border-radius: 16px;
+        padding: 12px 10px;
+        text-align: center;
+    }
+
+    .meta-box small {
+        display: block;
+        color: #64748b;
+        font-weight: 700;
+        font-size: .74rem;
+        margin-bottom: 3px;
+    }
+
+    .meta-box strong {
+        font-size: .95rem;
+    }
+
+    .status-pill {
+        border-radius: 999px;
+        padding: 7px 12px;
+        font-size: .82rem;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        white-space: nowrap;
+    }
+
+    .status-active {
+        background: #dcfce7;
+        color: #15803d;
+        border: 1px solid #86efac;
+    }
+
+    .status-stop {
+        background: #f1f5f9;
+        color: #64748b;
+        border: 1px solid #cbd5e1;
+    }
+
+    .card-actions {
+        display: flex;
+        gap: 10px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .card-actions .btn {
+        border-radius: 999px;
+        font-weight: 700;
+    }
+
+    .empty-shift-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        border-style: dashed;
+    }
+
+    .empty-icon {
+        margin-bottom: 16px;
+        opacity: .9;
+    }
+
+    .extra-card {
+        border-radius: 20px;
+    }
+
+    .extra-table thead th {
+        background: #f8fafc;
+        color: #64748b;
+        text-transform: uppercase;
+        font-size: .78rem;
+        letter-spacing: .05em;
+        padding: 14px 12px;
+    }
+
+    .extra-table tbody td {
+        padding: 15px 12px;
+    }
+
+    .bg-success-subtle {
+        background-color: #dcfce7 !important;
+    }
+
+    .bg-secondary-subtle {
+        background-color: #f1f5f9 !important;
+    }
+
+    @@media (max-width: 768px) {
+        .shift-hero {
+            padding: 22px;
+            border-radius: 18px;
+        }
+
+        .time-range {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .time-arrow {
+            transform: rotate(90deg);
+            text-align: center;
+        }
+
+        .shift-meta {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>

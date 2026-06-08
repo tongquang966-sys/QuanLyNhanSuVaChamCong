@@ -1,0 +1,96 @@
+﻿@{
+    ViewData["Title"] = "Trang chủ";
+}
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid px-0">
+
+    <!-- HEADER -->
+    <div class="hero-section text-center">
+        <h1 class="fw-bold text-dark mb-3">
+            HỆ THỐNG CHẤM CÔNG BẰNG <br />
+            <span class="text-primary">KHUÔN MẶT</span>
+        </h1>
+
+        <p class="hero-desc mx-auto">
+            Nền tảng quản lý nhân sự hiện đại ứng dụng
+            <strong>Trí tuệ nhân tạo (AI)</strong> và
+            <strong>Nhận diện khuôn mặt</strong>, giúp doanh nghiệp
+            <strong>tự động hóa chấm công</strong>, nâng cao tính
+            <strong>chính xác – minh bạch – hiệu quả vận hành</strong>.
+        </p>
+    </div>
+
+    <!-- QUICK ACTION -->
+    <div class="container mt-4">
+        <div class="row g-4 text-center">
+
+            <div class="col-md-4">
+                <a asp-controller="ChamCong" asp-action="QuetMat" class="action-card">
+                    <div class="icon">📷</div>
+                    <h5>Chấm công</h5>
+                    <p>Quét khuôn mặt<br />chấm công tự động</p>
+                </a>
+            </div>
+
+            <div class="col-md-4">
+                <a asp-controller="NhanVien" asp-action="Index" class="action-card">
+                    <div class="icon">👤</div>
+                    <h5>Nhân viên</h5>
+                    <p>Quản lý hồ sơ<br />nhân sự</p>
+                </a>
+            </div>
+
+            <div class="col-md-4">
+                <a asp-controller="Dashboard" asp-action="Index" class="action-card">
+                    <div class="icon">📊</div>
+                    <h5>Thống kê</h5>
+                    <p>Báo cáo – thống kê<br />chấm công</p>
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- INTRODUCTION -->
+    <div class="container mt-5">
+        <div class="intro-box shadow-sm">
+
+            <h5 class="fw-bold mb-3">🏢 Giới thiệu hệ thống & ứng dụng thực tế</h5>
+
+            <p>
+                Hệ thống chấm công bằng khuôn mặt được xây dựng nhằm giải quyết
+                những hạn chế của các phương pháp chấm công truyền thống như:
+                <strong>quẹt thẻ, vân tay hoặc ký sổ</strong> – vốn dễ phát sinh
+                gian lận, sai sót và tốn nhiều thời gian quản lý.
+            </p>
+
+            <p>
+                Với việc tích hợp <strong>công nghệ AI – Face Recognition</strong>,
+                hệ thống cho phép nhân viên chấm công hoàn toàn tự động thông qua
+                camera, <strong>không tiếp xúc</strong>, đảm bảo an toàn,
+                nhanh chóng và chính xác cao.
+            </p>
+
+            <p>
+                Dữ liệu chấm công được <strong>lưu trữ tập trung</strong>,
+                hỗ trợ truy xuất lịch sử, thống kê theo
+                <strong>ngày – tháng – ca làm – nhân viên</strong>,
+                phục vụ hiệu quả cho công tác quản lý nhân sự và tính lương.
+            </p>
+
+            <ul class="feature-list">
+                <li>✔ Nhận diện khuôn mặt nhanh, chính xác</li>
+                <li>✔ Giảm gian lận chấm công hộ</li>
+                <li>✔ Hỗ trợ nhiều ca làm (sáng – chiều – tối)</li>
+                <li>✔ Tự động phát hiện đi trễ, về sớm</li>
+                <li>✔ Giao diện thân thiện, dễ sử dụng</li>
+                <li>✔ Phù hợp triển khai cho doanh nghiệp, nhà máy, văn phòng, trường học</li>
+            </ul>
+
+        </div>
+    </div>
+</div>
+

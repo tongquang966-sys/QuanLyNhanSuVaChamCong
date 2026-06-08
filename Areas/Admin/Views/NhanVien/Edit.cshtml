@@ -1,0 +1,520 @@
+@model WebApp.Models.NhanVien
+
+@{
+    ViewData["Title"] = "Sửa nhân viên";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+
+    bool thieuHoTen = string.IsNullOrWhiteSpace(Model.HoTen);
+    bool thieuEmail = string.IsNullOrWhiteSpace(Model.Email);
+    bool thieuSdt = string.IsNullOrWhiteSpace(Model.SoDienThoai);
+    bool thieuChucVu = string.IsNullOrWhiteSpace(Model.ChucVu);
+    bool thieuQueQuan = string.IsNullOrWhiteSpace(Model.QueQuan);
+    bool thieuNgaySinh = Model.NgaySinh == null;
+    bool thieuAnh = string.IsNullOrWhiteSpace(Model.AnhNhanVien);
+    bool thieuBatKy = thieuHoTen || thieuEmail || thieuSdt || thieuChucVu || thieuQueQuan || thieuNgaySinh || thieuAnh;
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+
+<div class="container mt-4">
+    @if (thieuBatKy)
+    {
+        <div class="alert alert-warning border-0 shadow-sm d-flex align-items-start gap-2 mb-3">
+            <i class="fas fa-triangle-exclamation fs-5 mt-1"></i>
+            <div>
+                <div class="fw-bold">Nhân viên này đang thiếu thông tin hồ sơ</div>
+                <div class="small">
+                    Các mục có dấu <i class="fas fa-circle-exclamation text-warning"></i> cần được kiểm tra và cập nhật lại.
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white py-3 d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0">
+                <i class="fas fa-user-edit me-2"></i>Chỉnh sửa nhân viên: @Model.MaNV
+            </h5>
+
+            @if (thieuBatKy)
+            {
+                <span class="badge bg-warning text-dark px-3 py-2">
+                    <i class="fas fa-circle-exclamation me-1"></i>Thiếu thông tin
+                </span>
+            }
+            else
+            {
+                <span class="badge bg-success px-3 py-2">
+                    <i class="fas fa-check-circle me-1"></i>Đủ thông tin
+                </span>
+            }
+        </div>
+
+        <div class="card-body p-4">
+            <form asp-area="Admin" asp-controller="NhanVien" asp-action="Edit" method="post" enctype="multipart/form-data" id="editNhanVienForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="MaNV" />
+                <input type="hidden" asp-for="QueQuan" id="QueQuan" />
+
+                <div class="row">
+                    <div class="col-md-4 text-center border-end">
+                        <label class="form-label d-block fw-bold mb-3">
+                            Ảnh đại diện
+                            @if (thieuAnh)
+                            {
+                                <i class="fas fa-circle-exclamation text-warning ms-1" title="Thiếu ảnh đại diện"></i>
+                            }
+                        </label>
+
+                        <div id="drop-zone" class="position-relative d-inline-block mb-3 p-1 border border-2 border-dashed rounded-circle @(thieuAnh ? "border-warning" : "")"
+                             style="width: 220px; height: 220px; cursor: pointer; overflow: hidden; transition: all 0.3s;">
+
+                            <img id="preview-img"
+                                 src="@(string.IsNullOrEmpty(Model.AnhNhanVien) ? "/images/default-avatar.png" : Model.AnhNhanVien)"
+                                 class="img-fluid w-100 h-100 object-fit-cover"
+                                 alt="Avatar">
+
+                            <div id="drop-overlay" class="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center align-items-center text-white d-none"
+                                 style="background: rgba(0,123,255,0.7);">
+                                <i class="fas fa-cloud-upload-alt fa-2x mb-2"></i>
+                                <span class="small">Thả ảnh tại đây</span>
+                            </div>
+                        </div>
+
+                        @if (thieuAnh)
+                        {
+                            <div class="small text-warning fw-bold mb-2">
+                                <i class="fas fa-circle-exclamation me-1"></i>Chưa có ảnh đại diện
+                            </div>
+                        }
+
+                        <div class="d-flex justify-content-center gap-2 mt-2">
+                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="document.getElementById('fileInput').click()">
+                                <i class="fas fa-folder-open"></i> Chọn file
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#cameraModal">
+                                <i class="fas fa-camera"></i> Chụp ảnh
+                            </button>
+                        </div>
+
+                        <input type="file" id="fileInput" name="anhMoi" class="d-none" accept="image/*" onchange="previewFile(this)">
+                        <input type="hidden" name="CapturedImage" id="CapturedImage">
+
+                        <p class="text-muted small mt-3">
+                            <i class="fas fa-info-circle"></i> Bạn có thể kéo thả ảnh trực tiếp vào hình tròn phía trên.
+                        </p>
+                    </div>
+
+                    <div class="col-md-8 px-4">
+                        <div class="row g-3">
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold text-secondary">
+                                    Họ và tên
+                                    @if (thieuHoTen)
+                                    {
+                                        <i class="fas fa-circle-exclamation text-warning ms-1" title="Thiếu họ tên"></i>
+                                    }
+                                </label>
+                                <input asp-for="HoTen" class="form-control form-control-lg border-primary-subtle @(thieuHoTen ? "is-warning" : "")" placeholder="Nhập họ tên..." />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-secondary">
+                                    Email
+                                    @if (thieuEmail)
+                                    {
+                                        <i class="fas fa-circle-exclamation text-warning ms-1" title="Thiếu email"></i>
+                                    }
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                    <input asp-for="Email" type="email" class="form-control @(thieuEmail ? "is-warning" : "")" placeholder="name@company.com" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-secondary">
+                                    Số điện thoại
+                                    @if (thieuSdt)
+                                    {
+                                        <i class="fas fa-circle-exclamation text-warning ms-1" title="Thiếu số điện thoại"></i>
+                                    }
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                                    <input asp-for="SoDienThoai" class="form-control @(thieuSdt ? "is-warning" : "")" placeholder="090..." />
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-secondary">
+                                    Chức vụ / Phòng ban
+                                    @if (thieuChucVu)
+                                    {
+                                        <i class="fas fa-circle-exclamation text-warning ms-1" title="Thiếu chức vụ"></i>
+                                    }
+                                </label>
+                                <input asp-for="ChucVu" class="form-control @(thieuChucVu ? "is-warning" : "")" placeholder="VD: IT, HR, Kế toán..." />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-secondary">Mã nhân viên</label>
+                                <input class="form-control bg-light" value="@Model.MaNV" disabled />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-secondary">
+                                    Ngày sinh
+                                    @if (thieuNgaySinh)
+                                    {
+                                        <i class="fas fa-circle-exclamation text-warning ms-1" title="Thiếu ngày sinh"></i>
+                                    }
+                                </label>
+                                <input asp-for="NgaySinh" type="date" class="form-control @(thieuNgaySinh ? "is-warning" : "")" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-secondary">
+                                    Tình trạng quê quán
+                                </label>
+                                <div class="form-control bg-light">
+                                    @if (thieuQueQuan)
+                                    {
+                                        <span class="text-warning fw-bold">
+                                            <i class="fas fa-circle-exclamation me-1"></i>Chưa có quê quán
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-success fw-bold">
+                                            <i class="fas fa-check-circle me-1"></i>Đã có quê quán
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="col-md-12">
+                                <div class="border rounded-3 p-3 bg-light-subtle @(thieuQueQuan ? "border-warning" : "")">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <label class="form-label fw-bold text-secondary mb-0">
+                                            Quê quán / Địa chỉ hành chính mới
+                                            @if (thieuQueQuan)
+                                            {
+                                                <i class="fas fa-circle-exclamation text-warning ms-1" title="Thiếu quê quán"></i>
+                                            }
+                                        </label>
+                                        <span class="badge bg-light text-dark border">
+                                            Tỉnh/TP → Xã/Phường → Số nhà, thôn/làng
+                                        </span>
+                                    </div>
+
+                                    @if (!thieuQueQuan)
+                                    {
+                                        <div class="alert alert-info py-2 small mb-3">
+                                            <i class="fas fa-location-dot me-1"></i>
+                                            Quê quán hiện tại:
+                                            <strong>@Model.QueQuan</strong>
+                                        </div>
+                                    }
+
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-bold text-muted">TỈNH / THÀNH PHỐ</label>
+                                            <select id="provinceSelect" class="form-select">
+                                                <option value="">-- Chọn tỉnh/thành phố --</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-bold text-muted">XÃ / PHƯỜNG / ĐẶC KHU</label>
+                                            <select id="wardSelect" class="form-select" disabled>
+                                                <option value="">-- Chọn xã/phường --</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="col-md-12">
+                                            <label class="form-label small fw-bold text-muted">SỐ NHÀ, THÔN / LÀNG / TỔ DÂN PHỐ</label>
+                                            <input id="addressDetail" class="form-control" placeholder="VD: Thôn 2, xóm Đình, số nhà 15..." />
+                                        </div>
+
+                                        <div class="col-md-12">
+                                            <label class="form-label small fw-bold text-muted">ĐỊA CHỈ SẼ LƯU</label>
+                                            <input id="addressPreview" class="form-control bg-white" value="@Model.QueQuan" readonly />
+                                            <div class="form-text">
+                                                Khi bấm lưu, hệ thống sẽ lưu nội dung này vào cột <strong>QueQuan</strong>.
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="small text-muted mt-2">
+                                        <i class="fas fa-lightbulb me-1"></i>
+                                        Nếu chưa chọn địa chỉ mới, hệ thống vẫn giữ quê quán hiện tại. Muốn cập nhật thì chọn đầy đủ tỉnh, xã/phường và nhập số nhà/thôn/làng.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a asp-area="Admin" asp-controller="NhanVien" asp-action="Index" class="text-decoration-none text-muted">
+                                <i class="fas fa-chevron-left"></i> Quay lại danh sách
+                            </a>
+                            <div>
+                                <button type="submit" class="btn btn-success px-5 py-2 fw-bold shadow-sm">
+                                    <i class="fas fa-save me-2"></i> LƯU CẬP NHẬT
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="cameraModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title"><i class="fas fa-camera me-2"></i>Chụp ảnh nhân viên</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center bg-dark p-0">
+                <video id="video" width="100%" autoplay class="w-100"></video>
+                <canvas id="canvas" class="d-none"></canvas>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="takeSnapshot()">
+                    <i class="fas fa-circle me-1"></i> Chụp & Lưu
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .object-fit-cover { object-fit: cover; }
+
+    #drop-zone:hover {
+        border-color: #0d6efd !important;
+        transform: scale(1.02);
+    }
+
+    #drop-zone:hover #drop-overlay {
+        display: flex !important;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.1);
+    }
+
+    .is-warning {
+        border-color: #ffc107 !important;
+        background-color: #fffaf0;
+    }
+
+    .is-warning:focus {
+        border-color: #ffc107 !important;
+        box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.18) !important;
+    }
+
+    .border-dashed {
+        border-style: dashed !important;
+    }
+</style>
+
+<script>
+    const fileInput = document.getElementById('fileInput');
+    const previewImg = document.getElementById('preview-img');
+    const dropZone = document.getElementById('drop-zone');
+
+    function previewFile(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = e => {
+                previewImg.src = e.target.result;
+                document.getElementById('CapturedImage').value = "";
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, e => {
+            e.preventDefault();
+            e.stopPropagation();
+        }, false);
+    });
+
+    dropZone.addEventListener('drop', e => {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        if (files.length) {
+            fileInput.files = files;
+            previewFile(fileInput);
+        }
+    });
+
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const cameraModal = document.getElementById('cameraModal');
+
+    cameraModal.addEventListener('shown.bs.modal', async () => {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            video.srcObject = stream;
+        } catch (err) {
+            alert("Lỗi: Không tìm thấy Camera hoặc chưa cấp quyền. " + err);
+        }
+    });
+
+    cameraModal.addEventListener('hidden.bs.modal', () => {
+        const stream = video.srcObject;
+        if (stream) stream.getTracks().forEach(track => track.stop());
+    });
+
+    function takeSnapshot() {
+        const context = canvas.getContext('2d');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        const imageData = canvas.toDataURL('image/png');
+        previewImg.src = imageData;
+        document.getElementById('CapturedImage').value = imageData;
+
+        const modal = bootstrap.Modal.getInstance(cameraModal);
+        modal.hide();
+    }
+
+    const provinceSelect = document.getElementById("provinceSelect");
+    const wardSelect = document.getElementById("wardSelect");
+    const addressDetail = document.getElementById("addressDetail");
+    const addressPreview = document.getElementById("addressPreview");
+    const queQuanInput = document.getElementById("QueQuan");
+    const editForm = document.getElementById("editNhanVienForm");
+
+    let provincesData = [];
+    const oldQueQuan = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.QueQuan ?? ""));
+
+    function getProvinceName(item) {
+        return item.name || item.full_name || item.fullName || item.province_name || item.provinceName || "";
+    }
+
+    function getWardList(item) {
+        return item.wards || item.communes || item.ward || item.children || item.districts || [];
+    }
+
+    function getWardName(item) {
+        return item.name || item.full_name || item.fullName || item.ward_name || item.wardName || "";
+    }
+
+    async function loadProvinces() {
+        const urls = [
+            "https://provinces.open-api.vn/api/v2/?depth=2",
+            "https://provinces.open-api.vn/api/v2/p?depth=2",
+            "https://provinces.open-api.vn/api/?depth=2"
+        ];
+
+        for (const url of urls) {
+            try {
+                const res = await fetch(url);
+                if (!res.ok) continue;
+
+                const data = await res.json();
+                const list = Array.isArray(data) ? data : (data.data || data.results || []);
+                if (!Array.isArray(list) || list.length === 0) continue;
+
+                provincesData = list;
+                renderProvinceOptions();
+                return;
+            } catch (error) {
+                console.warn("Không tải được API địa chỉ:", url, error);
+            }
+        }
+
+        provinceSelect.innerHTML = `<option value="">Không tải được danh sách tỉnh/thành</option>`;
+    }
+
+    function renderProvinceOptions() {
+        provinceSelect.innerHTML = `<option value="">-- Chọn tỉnh/thành phố --</option>`;
+
+        provincesData
+            .filter(x => getProvinceName(x))
+            .sort((a, b) => getProvinceName(a).localeCompare(getProvinceName(b), "vi"))
+            .forEach((item, index) => {
+                const option = document.createElement("option");
+                option.value = index;
+                option.textContent = getProvinceName(item);
+                provinceSelect.appendChild(option);
+            });
+    }
+
+    provinceSelect.addEventListener("change", () => {
+        wardSelect.innerHTML = `<option value="">-- Chọn xã/phường --</option>`;
+        wardSelect.disabled = true;
+
+        const selectedIndex = provinceSelect.value;
+        if (selectedIndex === "") {
+            updateAddressPreview();
+            return;
+        }
+
+        const province = provincesData[selectedIndex];
+        const wards = getWardList(province);
+
+        wards
+            .filter(x => getWardName(x))
+            .sort((a, b) => getWardName(a).localeCompare(getWardName(b), "vi"))
+            .forEach(ward => {
+                const option = document.createElement("option");
+                option.value = getWardName(ward);
+                option.textContent = getWardName(ward);
+                wardSelect.appendChild(option);
+            });
+
+        wardSelect.disabled = false;
+        updateAddressPreview();
+    });
+
+    wardSelect.addEventListener("change", updateAddressPreview);
+    addressDetail.addEventListener("input", updateAddressPreview);
+
+    function updateAddressPreview() {
+        const provinceIndex = provinceSelect.value;
+        const provinceName = provinceIndex !== "" && provincesData[provinceIndex] ? getProvinceName(provincesData[provinceIndex]) : "";
+        const wardName = wardSelect.value;
+        const detail = addressDetail.value.trim();
+
+        const parts = [];
+
+        if (detail) parts.push(detail);
+        if (wardName) parts.push(wardName);
+        if (provinceName) parts.push(provinceName);
+
+        const newAddress = parts.join(", ");
+
+        if (newAddress) {
+            addressPreview.value = newAddress;
+            queQuanInput.value = newAddress;
+        } else {
+            addressPreview.value = oldQueQuan;
+            queQuanInput.value = oldQueQuan;
+        }
+    }
+
+    editForm.addEventListener("submit", function () {
+        updateAddressPreview();
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+        queQuanInput.value = oldQueQuan;
+        addressPreview.value = oldQueQuan;
+        loadProvinces();
+    });
+</script>

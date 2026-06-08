@@ -1,0 +1,482 @@
+@model WebApp.Models.NhanVien
+
+@{
+    ViewData["Title"] = "Thêm nhân viên";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold mb-0 text-primary">
+            <i class="fas fa-user-plus me-2"></i>Thêm nhân viên & Đăng ký AI
+        </h4>
+        <div class="badge bg-light text-dark border p-2">
+            Mã NV: <span id="displayMaNV" class="fw-bold text-primary">---</span>
+        </div>
+    </div>
+
+    <form id="createForm" asp-area="Admin" asp-controller="NhanVien" asp-action="Create" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="MaNV" id="hiddenMaNV" />
+        <input type="hidden" asp-for="QueQuan" id="QueQuan" />
+        <input type="file" id="avatar" name="avatar" hidden />
+
+        <div class="row">
+            <div class="col-lg-5">
+                <div class="card shadow-sm border-0 mb-4 h-100">
+                    <div class="card-header bg-white py-3">
+                        <h6 class="fw-bold mb-0">
+                            <i class="fas fa-id-card me-2 text-secondary"></i>Thông tin cơ bản
+                        </h6>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">HỌ TÊN NHÂN VIÊN</label>
+                            <input asp-for="HoTen" class="form-control form-control-lg border-2" placeholder="VD: Nguyễn Văn A" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">EMAIL LIÊN HỆ</label>
+                            <input asp-for="Email" type="email" class="form-control" placeholder="name@company.com" />
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label small fw-bold text-muted">SỐ ĐIỆN THOẠI</label>
+                                <input asp-for="SoDienThoai" class="form-control" placeholder="090..." />
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label small fw-bold text-muted">CHỨC VỤ</label>
+                                <input asp-for="ChucVu" class="form-control" placeholder="IT, HR..." />
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">NGÀY SINH</label>
+                            <input asp-for="NgaySinh" type="date" class="form-control" />
+                        </div>
+
+                        <div class="address-section p-3 mb-3">
+                            <label class="form-label small fw-bold text-muted mb-2">
+                                <i class="fas fa-map-marker-alt me-1 text-danger"></i>QUÊ QUÁN THEO ĐỊA CHỈ HÀNH CHÍNH MỚI
+                            </label>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label small text-muted">Tỉnh/Thành phố</label>
+                                    <select id="provinceSelect" class="form-select" required>
+                                        <option value="">-- Chọn tỉnh/thành --</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label small text-muted">Xã/Phường/Đặc khu</label>
+                                    <select id="wardSelect" class="form-select" required disabled>
+                                        <option value="">-- Chọn xã/phường --</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mb-2">
+                                <label class="form-label small text-muted">Số nhà, thôn/làng/tổ dân phố</label>
+                                <input type="text" id="addressDetail" class="form-control"
+                                       placeholder="VD: Số 12, thôn Đông, tổ 5..." required />
+                            </div>
+
+                            <div class="small text-muted mt-2">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Hệ thống sẽ tự ghép và lưu vào trường Quê quán.
+                            </div>
+
+                            <div id="addressPreview" class="address-preview mt-2 d-none"></div>
+                            <div id="addressError" class="text-danger small mt-2 d-none"></div>
+                        </div>
+
+                        <div class="alert alert-info mt-3 small border-0 shadow-none bg-light">
+                            <i class="fas fa-lightbulb me-2"></i>
+                            Ảnh đại diện hồ sơ sẽ được tự động lấy từ bức ảnh "Nhìn thẳng" đầu tiên.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                        <h6 class="fw-bold mb-0">
+                            <i class="fas fa-camera me-2 text-secondary"></i>Đăng ký khuôn mặt AI (5 góc)
+                        </h6>
+                        <span id="stepCounter" class="badge bg-primary">Bước 1/5</span>
+                    </div>
+
+                    <div class="card-body text-center bg-dark position-relative" style="min-height: 400px; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px;">
+                        <div class="video-wrap position-relative d-inline-block mt-2">
+                            <video id="video" width="480" height="360" autoplay muted class="rounded-3 shadow-lg border border-secondary"></video>
+                            <div class="scan-line"></div>
+                            <canvas id="canvas" class="d-none"></canvas>
+                        </div>
+
+                        <div class="mt-3 text-white">
+                            <h5 id="stepText" class="fw-bold text-warning">Nhìn thẳng vào camera</h5>
+                            <div class="d-flex justify-content-center gap-2 mb-3" id="stepIcons">
+                                @for (int i = 0; i < 5; i++)
+                                {
+                                    <div class="step-dot border border-secondary" id="dot-@i"></div>
+                                }
+                            </div>
+                        </div>
+
+                        <button type="button" id="btnCapture" class="btn btn-primary btn-lg px-5 rounded-pill shadow" onclick="captureFace()">
+                            <i class="fas fa-camera me-2"></i> CHỤP GÓC NÀY
+                        </button>
+
+                        <div id="statusBox" class="mt-3 px-4"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 mb-5">
+            <div class="card-body d-flex justify-content-between">
+                <a asp-action="Index" class="btn btn-light px-4 border text-muted">
+                    <i class="fas fa-times me-2"></i> Hủy bỏ
+                </a>
+
+                <button type="button" id="btnSubmit" class="btn btn-success px-5 fw-bold shadow-sm d-none" onclick="submitWithFace()">
+                    <i class="fas fa-save me-2"></i> HOÀN TẤT & LƯU NHÂN VIÊN
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<style>
+    .video-wrap {
+        overflow: hidden;
+    }
+
+    .scan-line {
+        position: absolute;
+        width: 100%;
+        height: 2px;
+        background: rgba(0, 255, 0, 0.5);
+        box-shadow: 0 0 15px 5px rgba(0, 255, 0, 0.3);
+        top: 0;
+        left: 0;
+        animation: scan 3s infinite linear;
+    }
+
+    @@keyframes scan {
+        0% {
+            top: 0;
+        }
+
+        100% {
+            top: 100%;
+        }
+    }
+
+    .step-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #444;
+        transition: 0.3s;
+    }
+
+    .step-dot.completed {
+        background: #28a745;
+        border-color: #28a745 !important;
+        box-shadow: 0 0 10px #28a745;
+    }
+
+    .step-dot.active {
+        background: #ffc107;
+        border-color: #ffc107 !important;
+    }
+
+    .form-control-lg {
+        border-radius: 8px;
+        font-size: 1rem;
+    }
+
+    .btn-lg {
+        font-size: 1.1rem;
+    }
+
+    .address-section {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+    }
+
+    .address-preview {
+        background: #ffffff;
+        border-left: 4px solid #0d6efd;
+        border-radius: 8px;
+        padding: 10px 12px;
+        color: #334155;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+</style>
+
+<script>
+    function generateMaNV() {
+        return "NV" + Date.now().toString().slice(-8);
+    }
+
+    const provinceApiUrl = "https://provinces.open-api.vn/api/v2/?depth=2";
+
+    let provinces = [];
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const maNv = generateMaNV();
+        document.getElementById("hiddenMaNV").value = maNv;
+        document.getElementById("displayMaNV").innerText = maNv;
+        document.getElementById("dot-0").classList.add("active");
+
+        loadProvinces();
+        bindAddressEvents();
+    });
+
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const stepText = document.getElementById("stepText");
+    const statusBox = document.getElementById("statusBox");
+    const stepCounter = document.getElementById("stepCounter");
+    const btnSubmit = document.getElementById("btnSubmit");
+    const btnCapture = document.getElementById("btnCapture");
+
+    const provinceSelect = document.getElementById("provinceSelect");
+    const wardSelect = document.getElementById("wardSelect");
+    const addressDetail = document.getElementById("addressDetail");
+    const addressPreview = document.getElementById("addressPreview");
+    const addressError = document.getElementById("addressError");
+    const queQuanInput = document.getElementById("QueQuan");
+
+    let step = 0;
+    let capturedImages = [];
+
+    const steps = [
+        "Nhìn thẳng vào camera",
+        "Quay nhẹ đầu sang trái",
+        "Quay nhẹ đầu sang phải",
+        "Ngẩng mặt lên trên",
+        "Cúi mặt xuống dưới"
+    ];
+
+    navigator.mediaDevices.getUserMedia({ video: true })
+        .then(stream => video.srcObject = stream)
+        .catch(err => {
+            statusBox.innerHTML = `<div class='alert alert-danger'>Lỗi Camera: ${err.message}</div>`;
+        });
+
+    async function loadProvinces() {
+        provinceSelect.innerHTML = `<option value="">Đang tải tỉnh/thành...</option>`;
+        provinceSelect.disabled = true;
+
+        try {
+            const res = await fetch(provinceApiUrl);
+
+            if (!res.ok) {
+                throw new Error("Không tải được dữ liệu địa chỉ");
+            }
+
+            provinces = await res.json();
+
+            provinceSelect.innerHTML = `<option value="">-- Chọn tỉnh/thành --</option>`;
+
+            provinces.forEach(province => {
+                const option = document.createElement("option");
+                option.value = province.code;
+                option.textContent = province.name;
+                provinceSelect.appendChild(option);
+            });
+
+            provinceSelect.disabled = false;
+        } catch (error) {
+            provinceSelect.innerHTML = `<option value="">Không tải được dữ liệu</option>`;
+            addressError.classList.remove("d-none");
+            addressError.innerText = "Không tải được danh sách tỉnh/thành. Kiểm tra Internet hoặc API provinces.open-api.vn.";
+        }
+    }
+
+    function bindAddressEvents() {
+        provinceSelect.addEventListener("change", () => {
+            loadWardsByProvince();
+            updateQueQuanPreview();
+        });
+
+        wardSelect.addEventListener("change", updateQueQuanPreview);
+        addressDetail.addEventListener("input", updateQueQuanPreview);
+    }
+
+    function loadWardsByProvince() {
+        const provinceCode = Number(provinceSelect.value);
+
+        wardSelect.innerHTML = `<option value="">-- Chọn xã/phường --</option>`;
+        wardSelect.disabled = true;
+
+        if (!provinceCode) {
+            updateQueQuanPreview();
+            return;
+        }
+
+        const selectedProvince = provinces.find(x => Number(x.code) === provinceCode);
+
+        if (!selectedProvince) {
+            return;
+        }
+
+        const wards = selectedProvince.wards || selectedProvince.districts || [];
+
+        wards.forEach(ward => {
+            const option = document.createElement("option");
+            option.value = ward.code;
+            option.textContent = ward.name;
+            wardSelect.appendChild(option);
+        });
+
+        wardSelect.disabled = false;
+    }
+
+    function getSelectedText(selectElement) {
+        if (!selectElement || selectElement.selectedIndex < 0) {
+            return "";
+        }
+
+        return selectElement.options[selectElement.selectedIndex].text.trim();
+    }
+
+    function updateQueQuanPreview() {
+        const provinceName = getSelectedText(provinceSelect);
+        const wardName = getSelectedText(wardSelect);
+        const detail = addressDetail.value.trim();
+
+        if (!provinceSelect.value || !wardSelect.value || !detail) {
+            queQuanInput.value = "";
+            addressPreview.classList.add("d-none");
+            addressPreview.innerText = "";
+            return;
+        }
+
+        const fullAddress = `${detail}, ${wardName}, ${provinceName}`;
+        queQuanInput.value = fullAddress;
+        addressPreview.classList.remove("d-none");
+        addressPreview.innerHTML = `<i class="fas fa-check-circle text-success me-1"></i>${fullAddress}`;
+    }
+
+    function validateAddress() {
+        updateQueQuanPreview();
+
+        addressError.classList.add("d-none");
+        addressError.innerText = "";
+
+        if (!provinceSelect.value) {
+            addressError.classList.remove("d-none");
+            addressError.innerText = "Vui lòng chọn Tỉnh/Thành phố.";
+            provinceSelect.focus();
+            return false;
+        }
+
+        if (!wardSelect.value) {
+            addressError.classList.remove("d-none");
+            addressError.innerText = "Vui lòng chọn Xã/Phường/Đặc khu.";
+            wardSelect.focus();
+            return false;
+        }
+
+        if (!addressDetail.value.trim()) {
+            addressError.classList.remove("d-none");
+            addressError.innerText = "Vui lòng nhập số nhà, thôn/làng/tổ dân phố.";
+            addressDetail.focus();
+            return false;
+        }
+
+        return true;
+    }
+
+    function captureFace() {
+        if (step >= 5) return;
+
+        video.style.opacity = "0.5";
+        setTimeout(() => video.style.opacity = "1", 100);
+
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        ctx.drawImage(video, 0, 0);
+
+        canvas.toBlob(blob => {
+            capturedImages.push(blob);
+
+            if (step === 0) {
+                const file = new File([blob], "avatar.jpg", { type: "image/jpeg" });
+                const dt = new DataTransfer();
+                dt.items.add(file);
+                document.getElementById("avatar").files = dt.files;
+            }
+
+            document.getElementById(`dot-${step}`).classList.remove("active");
+            document.getElementById(`dot-${step}`).classList.add("completed");
+
+            step++;
+
+            if (step < 5) {
+                document.getElementById(`dot-${step}`).classList.add("active");
+                stepText.innerText = steps[step];
+                stepCounter.innerText = `Bước ${step + 1}/5`;
+            } else {
+                stepText.innerText = "🎉 Hoàn tất nhận diện khuôn mặt";
+                btnCapture.classList.add("d-none");
+                btnSubmit.classList.remove("d-none");
+                statusBox.innerHTML = "<div class='alert alert-success py-2 shadow-sm'>Dữ liệu khuôn mặt đã sẵn sàng!</div>";
+            }
+        }, "image/jpeg");
+    }
+
+    async function submitWithFace() {
+        if (!validateAddress()) {
+            statusBox.innerHTML = "<div class='alert alert-warning text-dark'>Vui lòng nhập đầy đủ quê quán trước khi lưu nhân viên.</div>";
+            return;
+        }
+
+        const form = document.getElementById("createForm");
+
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        const employeeId = document.getElementById("hiddenMaNV").value;
+        statusBox.innerHTML = "<div class='text-white'><i class='fas fa-spinner fa-spin me-2'></i>Đang đồng bộ dữ liệu AI...</div>";
+
+        const formData = new FormData();
+        formData.append("employeeId", employeeId);
+
+        capturedImages.forEach((blob, index) => {
+            formData.append("files", blob, `face_${index + 1}.jpg`);
+        });
+
+        try {
+            const res = await fetch("http://127.0.0.1:8000/register-face", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await res.json();
+
+            if (data.success) {
+                statusBox.innerHTML = "<div class='alert alert-success'>✅ AI Đăng ký thành công! Đang lưu hồ sơ...</div>";
+                form.submit();
+            } else {
+                statusBox.innerHTML = `<div class="alert alert-danger">❌ AI Từ chối: ${data.message}</div>`;
+            }
+        } catch (error) {
+            statusBox.innerHTML = `<div class="alert alert-warning text-dark">Lỗi kết nối AI Server. Kiểm tra lại địa chỉ http://127.0.0.1:8000</div>`;
+        }
+    }
+</script>

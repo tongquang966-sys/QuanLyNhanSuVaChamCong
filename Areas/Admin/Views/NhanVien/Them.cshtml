@@ -1,0 +1,116 @@
+@model WebApp.Models.NhanVien
+@{
+    ViewData["Title"] = "Thêm nhân viên";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="fw-bold mb-0"><i class="fas fa-user-plus me-2"></i>Thêm nhân viên mới</h5>
+                </div>
+
+                <div class="card-body p-4">
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="fas fa-check-circle me-2"></i> @TempData["Success"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    <form asp-action="Them" method="post" enctype="multipart/form-data">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-secondary">Họ và tên</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fas fa-user"></i></span>
+                                    <input asp-for="HoTen" class="form-control" placeholder="Nhập đầy đủ họ tên" />
+                                </div>
+                                <span asp-validation-for="HoTen" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-secondary">Email</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fas fa-envelope"></i></span>
+                                    <input asp-for="Email" type="email" class="form-control" placeholder="example@company.com" />
+                                </div>
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-secondary">Số điện thoại</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fas fa-phone"></i></span>
+                                    <input asp-for="SoDienThoai" class="form-control" placeholder="09xx xxx xxx" />
+                                </div>
+                                <span asp-validation-for="SoDienThoai" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-secondary">Chức vụ</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fas fa-briefcase"></i></span>
+                                    <input asp-for="ChucVu" class="form-control" placeholder="Kỹ thuật, Kế toán..." />
+                                </div>
+                            </div>
+
+                            <div class="col-12 mt-3">
+                                <div class="p-3 border rounded-3 bg-light">
+                                    <label class="form-label fw-bold text-secondary"><i class="fas fa-image me-1"></i> Ảnh đại diện</label>
+                                    <input type="file" name="AnhNhanVien" class="form-control" accept="image/*" />
+                                    <div class="form-text">Định dạng hỗ trợ: JPG, PNG, GIF. Tối đa 2MB.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="d-flex justify-content-end align-items-center">
+                            <a asp-action="Index" class="btn btn-light border me-3">
+                                <i class="fas fa-arrow-left"></i> Quay lại
+                            </a>
+                            <button type="submit" class="btn btn-primary px-5 fw-bold shadow-sm">
+                                <i class="fas fa-save me-2"></i> LƯU NHÂN VIÊN
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Tinh chỉnh input focus */
+    .form-control:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.1);
+    }
+    
+    .input-group-text {
+        border-right: none;
+    }
+    
+    .input-group > .form-control {
+        border-left: none;
+    }
+
+    .card {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    /* Hiệu ứng mượt cho các thẻ alert */
+    .alert {
+        border: none;
+        border-left: 4px solid #198754;
+    }
+</style>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

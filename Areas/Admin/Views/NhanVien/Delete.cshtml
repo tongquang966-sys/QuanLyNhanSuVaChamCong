@@ -1,0 +1,86 @@
+@model WebApp.Models.NhanVien
+
+@{
+    ViewData["Title"] = "Xác nhận xoá";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow border-0">
+                <div class="card-header bg-danger text-white py-3 text-center">
+                    <h5 class="fw-bold mb-0"><i class="fas fa-exclamation-triangle me-2"></i>XÁC NHẬN XOÁ</h5>
+                </div>
+                
+                <div class="card-body p-4 text-center">
+                    <p class="fs-5">Bạn có chắc chắn muốn xoá nhân viên này không?</p>
+                    
+                    <div class="d-flex align-items-center justify-content-center bg-light p-3 rounded-3 mb-4 border">
+                        <img src="@(string.IsNullOrEmpty(Model.AnhNhanVien) ? "/images/default-avatar.png" : Model.AnhNhanVien)" 
+                             class="rounded-circle me-3 border" 
+                             style="width: 60px; height: 60px; object-fit: cover;" 
+                             alt="Avatar">
+                        <div class="text-start">
+                            <h6 class="fw-bold mb-0 text-dark">@Model.HoTen</h6>
+                            <small class="text-muted">Mã NV: @Model.MaNV</small><br>
+                            <small class="text-muted">Chức vụ: @Model.ChucVu</small>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning d-flex align-items-center" role="alert">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <div class="small">
+                            Hành động này không thể hoàn tác. Mọi dữ liệu liên quan đến nhân viên này sẽ bị xóa khỏi hệ thống.
+                        </div>
+                    </div>
+
+                    <form asp-area="Admin" asp-controller="NhanVien" asp-action="Delete" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="Id" />
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                            <a asp-area="Admin" asp-controller="NhanVien" asp-action="Index" 
+                               class="btn btn-light border px-4 py-2">
+                                <i class="fas fa-times me-1"></i> Hủy bỏ
+                            </a>
+                            <button type="submit" class="btn btn-danger px-4 py-2 fw-bold shadow-sm">
+                                <i class="fas fa-trash-alt me-1"></i> XÁC NHẬN XOÁ
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="text-center mt-3">
+                <a asp-action="Index" class="text-decoration-none text-muted small">
+                    <i class="fas fa-arrow-left"></i> Quay lại danh sách nhân viên
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Hiệu ứng rung nhẹ khi load trang để gây chú ý */
+    .card {
+        animation: fadeInDown 0.4s ease-out;
+    }
+
+    @@keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .btn-danger:hover {
+        background-color: #bb2d3b;
+        transform: scale(1.05);
+        transition: all 0.2s;
+    }
+</style>

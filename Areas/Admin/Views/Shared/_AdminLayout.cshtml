@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - FaceAttend Admin</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+
+<body class="admin-app">
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+    <div class="sidebar" id="adminSidebar">
+        <div class="sidebar-brand">
+            <i class="fas fa-face-smile"></i>
+            <span>FaceAttend</span>
+        </div>
+
+        <div class="sidebar-menu">
+            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" data-nav="dashboard">
+                <i class="fas fa-chart-pie"></i> Dashboard
+            </a>
+            <a asp-area="Admin" asp-controller="NhanVien" asp-action="Index" data-nav="nhanvien">
+                <i class="fas fa-users"></i> Nhân viên
+            </a>
+            <a asp-area="Admin" asp-controller="CaLamViec" asp-action="Index" data-nav="calamviec">
+                <i class="fas fa-clock"></i> Ca làm việc
+            </a>
+            <a asp-area="Admin" asp-controller="LichSuChamCong" asp-action="Index" data-nav="chamcong">
+                <i class="fas fa-calendar-check"></i> Chấm công
+            </a>
+            <a asp-area="Admin" asp-controller="NghiPhep" asp-action="Index" data-nav="nghiphep" class="menu-item-with-badge">
+    <div class="menu-left">
+        <i class="fas fa-file-signature"></i>
+        <span>Duyệt đơn</span>
+    </div>
+
+    @if (ViewBag.SoDonChoDuyet != null && ViewBag.SoDonChoDuyet > 0)
+    {
+        <span class="menu-badge">
+            @ViewBag.SoDonChoDuyet
+        </span>
+    }
+</a>
+            <a asp-area="Admin" asp-controller="System" asp-action="Config" data-nav="system">
+                <i class="fas fa-gear"></i> Cấu hình hệ thống
+            </a>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="d-flex align-items-center gap-3">
+                <button type="button" class="btn-sidebar-toggle" id="sidebarToggle" aria-label="Mở menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h5 class="topbar-title mb-0">@ViewData["Title"]</h5>
+            </div>
+
+            @{
+                var adminName = Context.Session.GetString("AdminName") ?? "Quản trị viên";
+            }
+
+            <div class="d-flex align-items-center gap-3">
+                <div class="dropdown">
+                    <div class="d-flex align-items-center gap-2" data-bs-toggle="dropdown" style="cursor:pointer;">
+                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                            <i class="fas fa-user-shield"></i>
+                        </div>
+                        <span class="fw-semibold d-none d-sm-inline">@adminName</span>
+                    </div>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2">
+                        <li><a class="dropdown-item py-2" href="#"><i class="fas fa-key me-2"></i> Đổi mật khẩu</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a asp-area="Admin" asp-controller="AdminAccount" asp-action="Logout" class="dropdown-item py-2 text-danger">
+                                <i class="fas fa-sign-out-alt me-2"></i> Đăng xuất
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            @RenderBody()
+        </div>
+
+        <div class="text-center pb-4 px-3">
+            @await Html.PartialAsync("_CompanyFooter")
+        </div>
+    </div>
+
+    <button type="button" id="chatbot-btn" onclick="toggleChat()" title="Trợ lý nhân sự" aria-label="Chatbot">
+        <i class="fas fa-robot"></i>
+    </button>
+
+    <div id="chatbot-box">
+        <div class="chat-header">
+            <div class="d-flex align-items-center gap-2">
+                <i class="fas fa-robot"></i> HR Assistant
+            </div>
+            <i class="fas fa-times" style="cursor:pointer;" onclick="toggleChat()"></i>
+        </div>
+
+        <div id="chat-body">
+            <div class="chat-msg bot">
+                <span>Xin chào! Tôi có thể giúp gì cho bạn về dữ liệu nhân sự hôm nay?</span>
+            </div>
+        </div>
+
+        <div id="chat-suggestions" class="p-3 bg-white border-top">
+            <div class="d-flex flex-wrap gap-2">
+                <div class="suggestion-chip" onclick="quickAsk('Ai đi trễ hôm nay?')">Đi trễ hôm nay</div>
+                <div class="suggestion-chip" onclick="quickAsk('Ai chưa chấm công?')">Chưa chấm công</div>
+                <div class="suggestion-chip" onclick="quickAsk('Thống kê hôm nay')">Thống kê</div>
+            </div>
+        </div>
+
+        <div class="chat-input">
+            <input id="chat-input" placeholder="Nhập câu hỏi của bạn..." autocomplete="off" />
+            <button type="button" onclick="sendChat()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        function openSidebar() {
+            document.getElementById('adminSidebar').classList.add('open');
+            document.getElementById('sidebarOverlay').classList.add('show');
+        }
+        function closeSidebar() {
+            document.getElementById('adminSidebar').classList.remove('open');
+            document.getElementById('sidebarOverlay').classList.remove('show');
+        }
+        document.getElementById('sidebarToggle')?.addEventListener('click', function () {
+            const sb = document.getElementById('adminSidebar');
+            if (sb.classList.contains('open')) closeSidebar();
+            else openSidebar();
+        });
+
+        (function setActiveNav() {
+            const path = location.pathname.toLowerCase();
+            document.querySelectorAll('.sidebar-menu a[data-nav]').forEach(function (a) {
+                const key = a.getAttribute('data-nav');
+                if (path.includes(key) || (key === 'dashboard' && path.endsWith('/admin'))) {
+                    a.classList.add('active');
+                }
+            });
+        })();
+
+        function toggleChat() {
+            const box = document.getElementById("chatbot-box");
+            if (box.style.display === "flex") {
+                box.style.display = "none";
+            } else {
+                box.style.display = "flex";
+                document.getElementById("chat-input").focus();
+            }
+        }
+
+        function quickAsk(text) {
+            document.getElementById("chat-input").value = text;
+            sendChat();
+        }
+
+        async function sendChat() {
+            const input = document.getElementById("chat-input");
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            input.value = "";
+            const body = document.getElementById("chat-body");
+
+            body.innerHTML += `<div class="chat-msg user"><span>${msg}</span></div>`;
+            body.scrollTop = body.scrollHeight;
+
+            const typingId = "typing-" + Date.now();
+            body.innerHTML += `<div class="chat-msg bot" id="${typingId}"><span><i class="fas fa-circle-notch fa-spin"></i> Đang suy nghĩ...</span></div>`;
+            body.scrollTop = body.scrollHeight;
+
+            try {
+                const res = await fetch("http://127.0.0.1:8000/chatbot", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message: msg })
+                });
+
+                const data = await res.json();
+                document.getElementById(typingId).remove();
+
+                const reply = data.answer || "Xin lỗi, tôi gặp trục trặc khi kết nối dữ liệu.";
+                body.innerHTML += `<div class="chat-msg bot"><span>${reply}</span></div>`;
+            } catch (err) {
+                document.getElementById(typingId).remove();
+                body.innerHTML += `<div class="chat-msg bot"><span>❌ Không thể kết nối tới AI Server.</span></div>`;
+            }
+            body.scrollTop = body.scrollHeight;
+        }
+
+        document.getElementById("chat-input").addEventListener("keypress", (e) => {
+            if (e.key === "Enter") sendChat();
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

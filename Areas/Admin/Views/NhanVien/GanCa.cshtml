@@ -1,0 +1,362 @@
+@model WebApp.Models.NhanVien
+
+@{
+    ViewData["Title"] = "Gán ca làm";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+
+    var caLamViecs = ViewBag.CaLamViecs as IEnumerable<WebApp.Models.CaLamViec>;
+    var caHienTai = caLamViecs?.FirstOrDefault(x => x.Id == Model.CaLamViecId);
+}
+
+<div class="container-fluid px-4 mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold text-dark mb-1">
+                <i class="fas fa-calendar-check text-success me-2"></i>Gán ca làm việc
+            </h4>
+            <div class="text-muted small">
+                Chọn ca phù hợp để hệ thống tự tính đi trễ, về sớm và trạng thái chấm công.
+            </div>
+        </div>
+
+        <a asp-area="Admin" asp-controller="NhanVien" asp-action="Index" class="btn btn-light border px-4 shadow-sm">
+            <i class="fas fa-arrow-left me-1"></i> Quay lại
+        </a>
+    </div>
+
+    <form asp-area="Admin" asp-controller="NhanVien" asp-action="GanCa" method="post" id="ganCaForm">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" id="CaLamViecId" name="CaLamViecId" value="@Model.CaLamViecId" />
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm employee-card h-100">
+                    <div class="card-body p-4 text-center">
+                        <div class="avatar-wrap mx-auto mb-3">
+                            <img src="@(string.IsNullOrEmpty(Model.AnhNhanVien) ? "/images/default-avatar.png" : Model.AnhNhanVien)"
+                                 class="avatar-img"
+                                 alt="Ảnh nhân viên" />
+                        </div>
+
+                        <h5 class="fw-bold mb-1">@Model.HoTen</h5>
+                        <div class="text-muted small mb-3">@Model.MaNV</div>
+
+                        <div class="d-flex justify-content-center gap-2 flex-wrap mb-4">
+                            <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2">
+                                <i class="fas fa-user-tie me-1"></i>@(string.IsNullOrEmpty(Model.ChucVu) ? "Chưa có chức vụ" : Model.ChucVu)
+                            </span>
+                            <span class="badge rounded-pill bg-success-subtle text-success px-3 py-2" id="currentShiftBadge">
+                                <i class="fas fa-clock me-1"></i>@(caHienTai != null ? caHienTai.TenCa : "Chưa gán ca")
+                            </span>
+                        </div>
+
+                        <div class="info-box text-start">
+                            <div class="info-row">
+                                <span><i class="fas fa-envelope text-secondary me-2"></i>Email</span>
+                                <strong>@(string.IsNullOrEmpty(Model.Email) ? "Chưa cập nhật" : Model.Email)</strong>
+                            </div>
+                            <div class="info-row">
+                                <span><i class="fas fa-phone text-secondary me-2"></i>Số điện thoại</span>
+                                <strong>@(string.IsNullOrEmpty(Model.SoDienThoai) ? "Chưa cập nhật" : Model.SoDienThoai)</strong>
+                            </div>
+                            <div class="info-row border-0 pb-0">
+                                <span><i class="fas fa-map-marker-alt text-secondary me-2"></i>Quê quán</span>
+                                <strong>@(string.IsNullOrEmpty(Model.QueQuan) ? "Chưa cập nhật" : Model.QueQuan)</strong>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-light border mt-4 small mb-0 text-start">
+                            <i class="fas fa-lightbulb text-warning me-2"></i>
+                            Sau khi gán ca, trang chi tiết và chức năng chấm công sẽ dùng ca này để tính công.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white border-0 p-4 pb-2">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                            <div>
+                                <h5 class="fw-bold mb-1">Danh sách ca làm việc</h5>
+                                <div class="text-muted small">Bấm vào một ca để chọn. Ca đang chọn sẽ được viền xanh.</div>
+                            </div>
+                            <div class="selected-box">
+                                <span class="text-muted small d-block">Đang chọn</span>
+                                <strong id="selectedShiftName">@(caHienTai != null ? caHienTai.TenCa : "Chưa chọn ca")</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-body p-4 pt-3">
+                        @if (caLamViecs != null && caLamViecs.Any())
+                        {
+                            <div class="row g-3">
+                                @foreach (var ca in caLamViecs)
+                                {
+                                    bool isActive = Model.CaLamViecId == ca.Id;
+                                    <div class="col-md-6 col-xl-4">
+                                        <div class="shift-card @(isActive ? "active" : "")"
+                                             onclick="selectCa(@ca.Id, '@ca.TenCa', this)"
+                                             data-ca-id="@ca.Id">
+                                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                                <div class="shift-icon">
+                                                    <i class="fas fa-business-time"></i>
+                                                </div>
+                                                <div class="check-icon">
+                                                    <i class="fas fa-check-circle"></i>
+                                                </div>
+                                            </div>
+
+                                            <h6 class="fw-bold mb-2 shift-title">@ca.TenCa</h6>
+
+                                            <div class="shift-time mb-3">
+                                                <i class="far fa-clock me-1"></i>
+                                                @ca.GioBatDau.ToString(@"hh\:mm") - @ca.GioKetThuc.ToString(@"hh\:mm")
+                                            </div>
+
+                                            <div class="shift-meta">
+                                                <span>
+                                                    <i class="fas fa-hourglass-half me-1"></i>
+                                                    Công: @ca.SoGioCong giờ
+                                                </span>
+                                                <span>
+                                                    <i class="fas fa-stopwatch me-1"></i>
+                                                    Trễ: @ca.ChoPhepTrePhut phút
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="empty-state text-center py-5">
+                                <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                                <h6 class="fw-bold">Chưa có ca làm việc</h6>
+                                <p class="text-muted mb-0">Bạn cần tạo ca làm việc trước khi gán cho nhân viên.</p>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="card-footer bg-white border-0 p-4 pt-0">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 action-bar">
+                            <div class="small text-muted">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Kiểm tra đúng ca trước khi lưu cập nhật.
+                            </div>
+                            <button type="submit" class="btn btn-success px-5 py-2 fw-bold shadow-sm" id="btnSubmitCa">
+                                <i class="fas fa-save me-2"></i>LƯU CA LÀM
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<style>
+    .employee-card,
+    .card {
+        border-radius: 18px;
+    }
+
+    .avatar-wrap {
+        width: 130px;
+        height: 130px;
+        border-radius: 50%;
+        padding: 5px;
+        background: linear-gradient(135deg, #198754, #0d6efd);
+    }
+
+    .avatar-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 4px solid #fff;
+        background: #fff;
+    }
+
+    .bg-primary-subtle {
+        background-color: #e8f1ff !important;
+    }
+
+    .bg-success-subtle {
+        background-color: #e8f7ef !important;
+    }
+
+    .info-box {
+        background: #f8fafc;
+        border: 1px solid #edf1f5;
+        border-radius: 14px;
+        padding: 14px 16px;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 0;
+        border-bottom: 1px dashed #d7dde5;
+        font-size: 0.9rem;
+    }
+
+    .info-row span {
+        color: #6c757d;
+        white-space: nowrap;
+    }
+
+    .info-row strong {
+        color: #212529;
+        text-align: right;
+        font-weight: 600;
+        word-break: break-word;
+    }
+
+    .selected-box {
+        min-width: 170px;
+        border: 1px solid #dce6f1;
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 10px 14px;
+        text-align: right;
+    }
+
+    .shift-card {
+        height: 100%;
+        cursor: pointer;
+        border: 2px solid #edf1f5;
+        background: #fff;
+        border-radius: 16px;
+        padding: 18px;
+        transition: all 0.22s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .shift-card::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 5px;
+        height: 100%;
+        background: transparent;
+        transition: 0.22s;
+    }
+
+    .shift-card:hover {
+        border-color: #8ed1ad;
+        transform: translateY(-4px);
+        box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
+    }
+
+    .shift-card.active {
+        border-color: #198754;
+        background: #f0fdf4;
+        box-shadow: 0 8px 20px rgba(25, 135, 84, 0.14);
+    }
+
+    .shift-card.active::before {
+        background: #198754;
+    }
+
+    .shift-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: #f1f5f9;
+        color: #475569;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+    }
+
+    .shift-card.active .shift-icon {
+        background: #198754;
+        color: #fff;
+    }
+
+    .check-icon {
+        opacity: 0;
+        color: #198754;
+        font-size: 1.35rem;
+        transition: 0.22s;
+    }
+
+    .shift-card.active .check-icon {
+        opacity: 1;
+    }
+
+    .shift-title {
+        color: #1f2937;
+    }
+
+    .shift-card.active .shift-title {
+        color: #198754;
+    }
+
+    .shift-time {
+        color: #334155;
+        font-weight: 600;
+        background: #f8fafc;
+        border-radius: 10px;
+        padding: 8px 10px;
+        display: inline-block;
+        font-size: 0.92rem;
+    }
+
+    .shift-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        color: #64748b;
+        font-size: 0.84rem;
+    }
+
+    .action-bar {
+        border-top: 1px solid #eef2f7;
+        padding-top: 18px;
+    }
+
+    .btn-success {
+        border-radius: 12px;
+    }
+
+    .btn-success:hover {
+        transform: translateY(-1px);
+    }
+
+    .empty-state {
+        border: 1px dashed #cfd8e3;
+        border-radius: 16px;
+        background: #f8fafc;
+    }
+</style>
+
+<script>
+    function selectCa(id, tenCa, element) {
+        document.getElementById("CaLamViecId").value = id;
+
+        document.querySelectorAll(".shift-card")
+            .forEach(card => card.classList.remove("active"));
+
+        element.classList.add("active");
+
+        document.getElementById("selectedShiftName").innerText = tenCa;
+        document.getElementById("currentShiftBadge").innerHTML = `<i class="fas fa-clock me-1"></i>${tenCa}`;
+    }
+
+    document.getElementById("ganCaForm").addEventListener("submit", function (e) {
+        const selectedId = document.getElementById("CaLamViecId").value;
+        if (!selectedId) {
+            e.preventDefault();
+            alert("Bạn cần chọn ca làm việc trước khi lưu.");
+        }
+    });
+</script>

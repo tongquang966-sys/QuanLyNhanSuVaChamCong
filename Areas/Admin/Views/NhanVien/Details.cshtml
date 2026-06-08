@@ -1,0 +1,332 @@
+@model WebApp.ViewModels.NhanVienDetailsVM
+
+@{
+    ViewData["Title"] = "Chi tiết nhân viên";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+
+    var nv = Model.NhanVien;
+
+    bool Thieu(string? value) => string.IsNullOrWhiteSpace(value);
+    string HienThi(string? value) => string.IsNullOrWhiteSpace(value) ? "Chưa cập nhật" : value;
+    string NgaySinhText = nv.NgaySinh.HasValue ? nv.NgaySinh.Value.ToString("dd/MM/yyyy") : "Chưa cập nhật";
+
+    var thieuThongTin = Thieu(nv.HoTen)
+        || Thieu(nv.Email)
+        || Thieu(nv.SoDienThoai)
+        || Thieu(nv.ChucVu)
+        || Thieu(nv.MaNV)
+        || !nv.NgaySinh.HasValue
+        || Thieu(nv.QueQuan)
+        || nv.CaLamViec == null
+        || Thieu(nv.AnhNhanVien);
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+
+<div class="container mt-4">
+    @if (thieuThongTin)
+    {
+        <div class="alert alert-warning border-0 shadow-sm mb-4 d-flex align-items-center">
+            <i class="fas fa-exclamation-triangle me-2 fs-5"></i>
+            <div>
+                <strong>Nhân viên này còn thiếu thông tin.</strong>
+                Các mục có biểu tượng dấu chấm than màu vàng cần được cập nhật ở trang chỉnh sửa.
+            </div>
+        </div>
+    }
+
+    <div class="card shadow-sm border-0 mb-4 overflow-hidden">
+        <div class="card-body p-0">
+            <div class="row g-0">
+                <div class="col-md-4 bg-primary text-white p-4 text-center d-flex flex-column align-items-center justify-content-center">
+                    <div class="avatar-wrap position-relative mb-3">
+                        <img src="@(string.IsNullOrEmpty(nv.AnhNhanVien) ? "/images/default-avatar.png" : nv.AnhNhanVien)"
+                             class="rounded-circle img-thumbnail"
+                             style="width: 140px; height: 140px; object-fit: cover;"
+                             alt="Avatar">
+
+                        @if (Thieu(nv.AnhNhanVien))
+                        {
+                            <span class="missing-badge avatar-warning" title="Thiếu ảnh đại diện">
+                                <i class="fas fa-exclamation"></i>
+                            </span>
+                        }
+                    </div>
+
+                    <h4 class="fw-bold mb-1">
+                        @HienThi(nv.HoTen)
+                        @if (Thieu(nv.HoTen))
+                        {
+                            <span class="missing-badge ms-1" title="Thiếu họ tên"><i class="fas fa-exclamation"></i></span>
+                        }
+                    </h4>
+
+                    <span class="badge bg-white text-primary px-3 rounded-pill">
+                        @HienThi(nv.ChucVu)
+                        @if (Thieu(nv.ChucVu))
+                        {
+                            <span class="missing-badge ms-1" title="Thiếu chức vụ"><i class="fas fa-exclamation"></i></span>
+                        }
+                    </span>
+                </div>
+
+                <div class="col-md-8 p-4 bg-white">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h5 class="fw-bold mb-1 text-dark">
+                                <i class="fas fa-id-card me-2 text-primary"></i>Thông tin nhân viên
+                            </h5>
+                            <p class="text-muted small mb-0">Trang này chỉ dùng để xem thông tin, không chỉnh sửa trực tiếp.</p>
+                        </div>
+
+                        <a asp-action="Edit" asp-route-id="@nv.Id" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-edit me-1"></i> Cập nhật thông tin
+                        </a>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="info-box">
+                                <div class="info-label">Mã nhân viên</div>
+                                <div class="info-value">
+                                    @HienThi(nv.MaNV)
+                                    @if (Thieu(nv.MaNV))
+                                    {
+                                        <span class="missing-badge ms-1" title="Thiếu mã nhân viên"><i class="fas fa-exclamation"></i></span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="info-box">
+                                <div class="info-label">Ca làm việc</div>
+                                <div class="info-value">
+                                    <i class="far fa-clock text-primary me-1"></i>
+                                    @(nv.CaLamViec?.TenCa ?? "Chưa gán")
+                                    @if (nv.CaLamViec == null)
+                                    {
+                                        <span class="missing-badge ms-1" title="Chưa gán ca làm việc"><i class="fas fa-exclamation"></i></span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="info-box">
+                                <div class="info-label">Email</div>
+                                <div class="info-value">
+                                    <i class="fas fa-envelope text-secondary me-1"></i>
+                                    @HienThi(nv.Email)
+                                    @if (Thieu(nv.Email))
+                                    {
+                                        <span class="missing-badge ms-1" title="Thiếu email"><i class="fas fa-exclamation"></i></span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="info-box">
+                                <div class="info-label">Số điện thoại</div>
+                                <div class="info-value">
+                                    <i class="fas fa-phone text-secondary me-1"></i>
+                                    @HienThi(nv.SoDienThoai)
+                                    @if (Thieu(nv.SoDienThoai))
+                                    {
+                                        <span class="missing-badge ms-1" title="Thiếu số điện thoại"><i class="fas fa-exclamation"></i></span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="info-box">
+                                <div class="info-label">Ngày sinh</div>
+                                <div class="info-value">
+                                    <i class="fas fa-calendar-alt text-secondary me-1"></i>
+                                    @NgaySinhText
+                                    @if (!nv.NgaySinh.HasValue)
+                                    {
+                                        <span class="missing-badge ms-1" title="Thiếu ngày sinh"><i class="fas fa-exclamation"></i></span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="info-box">
+                                <div class="info-label">Chức vụ / Phòng ban</div>
+                                <div class="info-value">
+                                    <i class="fas fa-briefcase text-secondary me-1"></i>
+                                    @HienThi(nv.ChucVu)
+                                    @if (Thieu(nv.ChucVu))
+                                    {
+                                        <span class="missing-badge ms-1" title="Thiếu chức vụ"><i class="fas fa-exclamation"></i></span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <div class="info-box">
+                                <div class="info-label">Quê quán</div>
+                                <div class="info-value">
+                                    <i class="fas fa-map-marker-alt text-secondary me-1"></i>
+                                    @HienThi(nv.QueQuan)
+                                    @if (Thieu(nv.QueQuan))
+                                    {
+                                        <span class="missing-badge ms-1" title="Thiếu quê quán"><i class="fas fa-exclamation"></i></span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0 text-dark"><i class="fas fa-history me-2 text-secondary"></i>Lịch sử chấm công</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light text-secondary">
+                        <tr>
+                            <th class="ps-4">Ngày</th>
+                            <th>Giờ vào</th>
+                            <th>Giờ ra</th>
+                            <th class="text-center">Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.LichSuChamCong != null && Model.LichSuChamCong.Any())
+                        {
+                            foreach (var item in Model.LichSuChamCong)
+                            {
+                                <tr>
+                                    <td class="ps-4 fw-bold">@item.Ngay.ToString("dd/MM/yyyy")</td>
+                                    <td>@(item.GioVao?.ToString(@"hh\:mm") ?? "--:--")</td>
+                                    <td>@(item.GioRa?.ToString(@"hh\:mm") ?? "--:--")</td>
+                                    <td class="text-center">
+                                        @if (item.TrangThai == "Đúng giờ")
+                                        {
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle px-3">Đúng giờ</span>
+                                        }
+                                        else if (item.TrangThai == "Đi trễ")
+                                        {
+                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3">Đi trễ</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary-subtle text-secondary px-3">@item.TrangThai</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted small">Không có dữ liệu chấm công cho nhân viên này.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4 mb-5 d-flex justify-content-between align-items-center">
+        <a asp-area="Admin" asp-controller="NhanVien" asp-action="Index" class="btn btn-light border px-4 shadow-sm">
+            <i class="fas fa-chevron-left me-1"></i> Quay lại danh sách
+        </a>
+
+        <a asp-action="Edit" asp-route-id="@nv.Id" class="btn btn-primary px-4 shadow-sm">
+            <i class="fas fa-edit me-1"></i> Cập nhật thông tin thiếu
+        </a>
+    </div>
+</div>
+
+<style>
+    .card { border-radius: 12px; }
+
+    .img-thumbnail {
+        border-radius: 50% !important;
+        border-width: 3px;
+    }
+
+    .avatar-wrap {
+        width: 150px;
+        height: 150px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .info-box {
+        background: #f8fafc;
+        border: 1px solid #eef2f7;
+        border-radius: 12px;
+        padding: 14px 16px;
+        min-height: 78px;
+    }
+
+    .info-label {
+        font-size: 0.78rem;
+        color: #6c757d;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        margin-bottom: 5px;
+    }
+
+    .info-value {
+        color: #212529;
+        font-weight: 600;
+        word-break: break-word;
+    }
+
+    .missing-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #ffc107;
+        color: #212529;
+        font-size: 0.7rem;
+        font-weight: 900;
+        vertical-align: middle;
+        box-shadow: 0 0 0 2px rgba(255, 193, 7, 0.25);
+    }
+
+    .avatar-warning {
+        position: absolute;
+        top: 8px;
+        right: 2px;
+        width: 24px;
+        height: 24px;
+    }
+
+    .table thead th {
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 700;
+        border-top: none;
+    }
+
+    .table tbody td {
+        padding-top: 1rem;
+        padding-bottom: 1rem;
+    }
+
+    .bg-success-subtle { background-color: #e1f6e5 !important; }
+    .bg-danger-subtle { background-color: #fde8e8 !important; }
+    .bg-secondary-subtle { background-color: #f3f4f6 !important; }
+</style>

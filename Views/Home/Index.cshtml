@@ -1,0 +1,185 @@
+@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+<link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+
+<!-- ================= HERO ================= -->
+<section class="hero-container">
+
+    <!-- LEFT -->
+    <div class="hero-left">
+        <h1 class="hero-title">
+            HỆ THỐNG CHẤM CÔNG KHUÔN MẶT
+        </h1>
+
+        <div class="marquee-box">
+            <div class="marquee-text">
+                🧠 AI nhận diện khuôn mặt – ⚡ Chấm công tức thì – 🔒 Bảo mật & chính xác
+            </div>
+        </div>
+
+        <p class="hero-desc">
+            Giải pháp chấm công hiện đại giúp doanh nghiệp tự động hóa quản lý nhân sự,
+            giảm gian lận, tăng độ chính xác và tối ưu hiệu suất vận hành mỗi ngày.
+        </p>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="hero-right">
+        <img id="sliderImage"
+             src="~/images/slider/slide1.jpg"
+             alt="AI Attendance System" />
+    </div>
+
+</section>
+
+<!-- ================= FEATURES ================= -->
+<section class="features-container">
+
+    <h2 class="features-title">
+        Sự lựa chọn số 1 cho các nhà quản trị nhân sự
+    </h2>
+
+    <p class="features-desc">
+        Không chỉ là máy chấm công nhận diện khuôn mặt, hệ thống giúp doanh nghiệp
+        quản lý hiệu quả số lượng lớn nhân sự bằng công nghệ AI hiện đại.
+    </p>
+
+    <div class="features-grid">
+
+        <div class="feature-box">
+            <img src="~/images/icons/face-scan.png" />
+            <h3>Chấm công khuôn mặt thông minh</h3>
+            <p>Nhận diện khuôn mặt bằng AI, chấm công nhanh chóng, không tiếp xúc.</p>
+           
+        </div>
+
+        <div class="feature-box">
+            <img src="~/images/icons/data.png" />
+            <h3>Quản lý dữ liệu chấm công</h3>
+            <p>Dữ liệu minh bạch, theo dõi chấm công theo thời gian thực.</p>
+            
+        </div>
+
+        <div class="feature-box">
+            <img src="~/images/icons/health.png" />
+            <h3>Đảm bảo an toàn sức khỏe</h3>
+            <p>Chấm công không tiếp xúc, hạn chế lây nhiễm, phù hợp môi trường hiện đại.</p>
+        </div>
+
+        <div class="feature-box">
+            <img src="~/images/icons/security.png" />
+            <h3>Tăng cường an ninh bảo mật</h3>
+            <p>Quản lý ra vào, lịch sử chấm công rõ ràng, hạn chế gian lận.</p>
+        </div>
+
+    </div>
+
+</section>
+<!-- ================= SOLUTIONS ================= -->
+<section class="solutions-container">
+
+    <h2 class="solutions-title">
+        Giải pháp phù hợp với mọi doanh nghiệp
+    </h2>
+
+    <div class="solutions-grid">
+
+        <!-- KHU SẢN XUẤT -->
+        <div class="solution-item">
+            <img src="~/images/solutions/factory.jpg" />
+            <div class="solution-content">
+                <h3>KHU SẢN XUẤT</h3>
+                <ul>
+                    <li>Quản lý chấm công hàng nghìn công nhân</li>
+                    <li>Hạn chế tiếp xúc đông người</li>
+                    <li>Kiểm soát ra vào khu vực giới hạn</li>
+                    <li>Cảnh báo kịp thời tình huống khẩn cấp</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- TRƯỜNG HỌC -->
+        <div class="solution-item reverse">
+            <img src="~/images/solutions/school.jpg" />
+            <div class="solution-content">
+                <h3>TRƯỜNG HỌC</h3>
+                <ul>
+                    <li>Camera điểm danh học sinh theo lớp</li>
+                    <li>Quản lý chấm công cán bộ nhân viên</li>
+                    <li>Quản lý an ninh ra vào khu vực</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- VĂN PHÒNG -->
+        <div class="solution-item">
+            <img src="~/images/solutions/office.jpg" />
+            <div class="solution-content">
+                <h3>KHU VĂN PHÒNG</h3>
+                <ul>
+                    <li>Chấm công thông minh, nhanh chóng</li>
+                    <li>Quản lý dữ liệu minh bạch</li>
+                    <li>Tích hợp HRM, ERP, hệ thống lương</li>
+                    <li>Hỗ trợ làm việc từ xa</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- BỆNH VIỆN -->
+        <div class="solution-item reverse">
+            <img src="~/images/solutions/hospital.jpg" />
+            <div class="solution-content">
+                <h3>BỆNH VIỆN – NHÀ HÀNG</h3>
+                <ul>
+                    <li>Lễ tân tự động tiếp đón khách hàng</li>
+                    <li>Kiểm soát an ninh theo thời gian thực</li>
+                    <li>Cảnh báo nguy hiểm kịp thời</li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+
+@section Scripts {
+    <script>
+        const images = [
+            "/images/slider/slide1.jpg",
+            "/images/slider/slide2.jpg",
+            "/images/slider/slide3.jpg"
+        ];
+
+        let index = 0;
+        const img = document.getElementById("sliderImage");
+
+        setInterval(() => {
+            index = (index + 1) % images.length;
+            img.style.opacity = 0;
+
+            setTimeout(() => {
+                img.src = images[index];
+                img.style.opacity = 1;
+            }, 600);
+
+        }, 5000);
+    </script><script>
+    const blob = document.querySelector(".bg-animated");
+
+    document.addEventListener("mousemove", (e) => {
+        const x = e.clientX / window.innerWidth * 80;
+        const y = e.clientY / window.innerHeight * 80;
+
+        blob.style.transform = `translate(${x}px, ${y}px)`;
+    });
+</script>
+<script>
+    window.addEventListener("scroll", () => {
+        const scrollY = window.scrollY;
+        blob.style.top = -120 + scrollY * 0.15 + "px";
+    });
+</script>
+
+}
